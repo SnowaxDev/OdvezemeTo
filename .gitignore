@@ -1,0 +1,28 @@
+# build výstup (generuje python3 build.py)
+site/
+
+# film: mezivýstupy renderu (regenerovatelné), ponechat jen finály
+out/**
+!out/
+!out/reel-udelame-misto/
+!out/reel-udelame-misto/final.mp4
+!out/reel-udelame-misto/final_9x16.mp4
+!out/reel-udelame-misto/poster.png
+!out/reel-udelame-misto/poster_9x16.png
+!out/reel-udelame-misto/contact.png
+!out/reel-udelame-misto/contact_9x16.png
+!out/reel-udelame-misto/web/
+!out/reel-udelame-misto/web/**
+
+# audio stopy filmu se generují z audio/score.py + sfx/mix
+reel-udelame-misto/audio/*.wav
+reel-udelame-misto/audio/stems/
+# screenshoty pro film: ponechat jen použité
+reel-udelame-misto/assets/shots/*
+!reel-udelame-misto/assets/shots/phone_screen_form_kontakt.png
+!reel-udelame-misto/assets/shots/phone_form_kontakt.png
+
+node_modules/
+__pycache__/
+.DS_Store
+*.log

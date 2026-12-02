@@ -1,0 +1,65 @@
+[
+ {
+  "family": "Manrope",
+  "weight": "400",
+  "style": "normal",
+  "subset": "all",
+  "range": "",
+  "file": "manrope-400-normal-all-0.ttf",
+  "src": "https://fonts.gstatic.com/s/manrope/v23/xn7_YHE41ni1AdIRqAuZuw1Bx9mbZk79FO_F.ttf"
+ },
+ {
+  "family": "Manrope",
+  "weight": "500",
+  "style": "normal",
+  "subset": "all",
+  "range": "",
+  "file": "manrope-500-normal-all-1.ttf",
+  "src": "https://fonts.gstatic.com/s/manrope/v23/xn7_YHE41ni1AdIRqAuZuw1Bx9mbZk7PFO_F.ttf"
+ },
+ {
+  "family": "Manrope",
+  "weight": "600",
+  "style": "normal",
+  "subset": "all",
+  "range": "",
+  "file": "manrope-600-normal-all-2.ttf",
+  "src": "https://fonts.gstatic.com/s/manrope/v23/xn7_YHE41ni1AdIRqAuZuw1Bx9mbZk4jE-_F.ttf"
+ },
+ {
+  "family": "Manrope",
+  "weight": "700",
+  "style": "normal",
+  "subset": "all",
+  "range": "",
+  "file": "manrope-700-normal-all-3.ttf",
+  "src": "https://fonts.gstatic.com/s/manrope/v23/xn7_YHE41ni1AdIRqAuZuw1Bx9mbZk4aE-_F.ttf"
+ },
+ {
+  "family": "Montserrat",
+  "weight": "700",
+  "style": "normal",
+  "subset": "all",
+  "range": "",
+  "file": "montserrat-700-normal-all-4.ttf",
+  "src": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCuM70w-.ttf"
+ },
+ {
+  "family": "Montserrat",
+  "weight": "800",
+  "style": "normal",
+  "subset": "all",
+  "range": "",
+  "file": "montserrat-800-normal-all-5.ttf",
+  "src": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCvr70w-.ttf"
+ },
+ {
+  "family": "Montserrat",
+  "weight": "900",
+  "style": "normal",
+  "subset": "all",
+  "range": "",
+  "file": "montserrat-900-normal-all-6.ttf",
+  "src": "https://fonts.gstatic.com/s/montserrat/v31/JTUHjIg1_i6t8kCHKm4532VJOt5-QNFgpCvC70w-.ttf"
+ }
+]

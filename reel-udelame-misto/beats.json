@@ -1,0 +1,157 @@
+{
+ "bpm": 111.995,
+ "period": 0.535738,
+ "offset": 0.00081,
+ "beats": [
+  0.00081,
+  0.53654,
+  1.07228,
+  1.60802,
+  2.14376,
+  2.67949,
+  3.21523,
+  3.75097,
+  4.28671,
+  4.82245,
+  5.35818,
+  5.89392,
+  6.42966,
+  6.9654,
+  7.50114,
+  8.03687,
+  8.57261,
+  9.10835,
+  9.64409,
+  10.17983,
+  10.71556,
+  11.2513,
+  11.78704,
+  12.32278,
+  12.85851,
+  13.39425,
+  13.92999,
+  14.46573,
+  15.00147
+ ],
+ "detected": [
+  0.536,
+  1.072,
+  1.608,
+  2.144,
+  2.68,
+  3.216,
+  3.752,
+  4.288,
+  4.8213,
+  5.3573,
+  5.8933,
+  6.4293,
+  6.9653,
+  7.5013,
+  8.0373,
+  8.5733,
+  9.1093,
+  9.6427,
+  10.1787,
+  10.7147,
+  11.2507,
+  11.7867,
+  12.3227,
+  12.8587,
+  13.3947,
+  13.9307,
+  14.4667
+ ],
+ "fit_inliers": 27,
+ "fit_residual_ms": 0.73,
+ "downbeats": [
+  0.00081,
+  2.14376,
+  4.28671,
+  6.42966,
+  8.57261,
+  10.71556,
+  12.85851,
+  15.00147
+ ],
+ "sections": [
+  {
+   "name": "intro",
+   "beat": 0,
+   "note": "muffled, D minor, the full room"
+  },
+  {
+   "name": "main",
+   "beat": 8,
+   "note": "drop: groove + bass, process (fotky / 24 h / 7 dn\u00ed)"
+  },
+  {
+   "name": "lift",
+   "beat": 20,
+   "note": "D MAJOR, drums out: the empty bright room"
+  },
+  {
+   "name": "end",
+   "beat": 24,
+   "note": "end card, IV -> I, rings out"
+  }
+ ],
+ "harmony": [
+  {
+   "beat": 0,
+   "chord": "Dm",
+   "beats": 4
+  },
+  {
+   "beat": 4,
+   "chord": "Bb",
+   "beats": 4
+  },
+  {
+   "beat": 8,
+   "chord": "F",
+   "beats": 4
+  },
+  {
+   "beat": 12,
+   "chord": "C",
+   "beats": 4
+  },
+  {
+   "beat": 16,
+   "chord": "Bb",
+   "beats": 2
+  },
+  {
+   "beat": 18,
+   "chord": "C",
+   "beats": 2
+  },
+  {
+   "beat": 20,
+   "chord": "D",
+   "beats": 4
+  },
+  {
+   "beat": 24,
+   "chord": "G",
+   "beats": 2
+  },
+  {
+   "beat": 26,
+   "chord": "D",
+   "beats": 2
+  }
+ ],
+ "bar_energy": [
+  0.1626,
+  0.121,
+  0.2249,
+  0.231,
+  0.2312,
+  0.1387,
+  0.1561
+ ],
+ "duration": 15.0,
+ "source": "bespoke score.py: lofi-house D minor -> D major, 112 bpm; grid measured on a click reference bus"
+}

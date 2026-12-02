@@ -1,0 +1,28 @@
+const { chromium } = require('playwright');
+(async () => {
+  const out = process.argv[2], w = +process.argv[3] || 1440;
+  const b = await chromium.launch();
+  const p = await b.newPage({ viewport: { width: w, height: 900 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  await p.goto('file://' + process.cwd() + '/site/index.html', { waitUntil: 'networkidle' }).catch(() => {});
+  await p.waitForTimeout(250); await p.screenshot({ path: out + '-a-load.png' });
+  await p.waitForTimeout(2200); await p.screenshot({ path: out + '-b-settled.png' });
+  const room = p.locator('.room__stage'); await room.scrollIntoViewIfNeeded();
+  const items = p.locator('.item'); console.log('items', await items.count());
+  const box = await items.nth(6).boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await p.mouse.down();
+  await p.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 4 });
+  await p.screenshot({ path: out + '-c-drag.png' });
+  await p.mouse.move(box.x + box.width / 2 + 220, box.y + box.height / 2, { steps: 6 }); await p.mouse.up();
+  await p.waitForTimeout(900);
+  console.log('count after drag', await p.locator('.room__count b').textContent());
+  await p.click('[data-room-go]'); await p.waitForTimeout(500); await p.screenshot({ path: out + '-d-flying.png' });
+  await p.waitForTimeout(2800); await p.screenshot({ path: out + '-e-done.png' });
+  console.log('btn', await p.locator('[data-room-go]').textContent(), 'classes', await p.locator('.room').getAttribute('class'));
+  await p.click('[data-room-go]'); await p.waitForTimeout(300);
+  console.log('after reset count', await p.locator('.room__count b').textContent());
+  await p.evaluate(() => window.scrollTo(0, document.querySelector('.steps').getBoundingClientRect().top + scrollY - 250));
+  await p.waitForTimeout(900); await p.screenshot({ path: out + '-f-steps.png' });
+  console.log('errors', JSON.stringify(errs));
+  await b.close();
+})();

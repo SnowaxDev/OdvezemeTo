@@ -1,0 +1,62 @@
+<form class="form" data-quote action="#" method="post" enctype="multipart/form-data" novalidate>
+  <div class="field">
+    <fieldset class="choices">
+      <legend>Co potřebujete vyklidit?</legend>
+      <label class="choice"><input type="radio" name="typ" value="byt"{{chk:byt}}><span>Byt</span></label>
+      <label class="choice"><input type="radio" name="typ" value="dum"{{chk:dum}}><span>Dům</span></label>
+      <label class="choice"><input type="radio" name="typ" value="sklep"{{chk:sklep}}><span>Sklep / garáž / půda</span></label>
+      <label class="choice"><input type="radio" name="typ" value="pozustalost"{{chk:pozustalost}}><span>Byt po blízkém</span></label>
+      <label class="choice"><input type="radio" name="typ" value="firma"{{chk:firma}}><span>Firma / SVJ</span></label>
+      <label class="choice"><input type="radio" name="typ" value="jine"><span>Něco jiného</span></label>
+    </fieldset>
+  </div>
+  <div class="field">
+    <label for="ffoto-{{id}}">Fotky prostoru</label>
+    <div class="drop">
+      <input id="ffoto-{{id}}" name="fotky" type="file" accept="image/*" multiple aria-describedby="ffoto-h-{{id}}">
+      <svg class="drop__icon" viewBox="0 0 52 52" aria-hidden="true"><path d="M30 10H16a8 8 0 0 0-8 8v16a8 8 0 0 0 8 8h14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="24" y="18" width="22" height="18" rx="4" fill="currentColor"/></svg>
+      <strong>Přetáhněte fotky sem, nebo klepněte</strong>
+      <small id="ffoto-h-{{id}}">Stačí 4–10 fotek z&nbsp;mobilu: celý prostor, rohy, co je za dveřmi. Do videohovoru se dá přejít i&nbsp;potom.</small>
+      <ul class="drop__list" aria-live="polite"></ul>
+    </div>
+  </div>
+  <div class="form__row form__row--2">
+    <div class="field">
+      <label for="fadr-{{id}}">Adresa nebo obec</label>
+      <input class="input" id="fadr-{{id}}" name="adresa" type="text" autocomplete="street-address" required aria-describedby="fadr-e-{{id}}" placeholder="např. Dvůr Králové, Legionářská">
+      <span class="err" id="fadr-e-{{id}}">Napište prosím, kde to je – stačí obec.</span>
+    </div>
+    <div class="field">
+      <label for="fpatro-{{id}}">Patro a&nbsp;výtah <span class="opt">(nepovinné)</span></label>
+      <input class="input" id="fpatro-{{id}}" name="patro" type="text" placeholder="např. 3. patro, bez výtahu">
+    </div>
+  </div>
+  <div class="form__row form__row--2">
+    <div class="field">
+      <label for="fjm-{{id}}">Jméno</label>
+      <input class="input" id="fjm-{{id}}" name="jmeno" type="text" autocomplete="name" required aria-describedby="fjm-e-{{id}}">
+      <span class="err" id="fjm-e-{{id}}">Jak Vás máme oslovit?</span>
+    </div>
+    <div class="field">
+      <label for="ftel-{{id}}">Telefon nebo e-mail</label>
+      <input class="input" id="ftel-{{id}}" name="kontakt" type="text" autocomplete="tel" required inputmode="text" aria-describedby="ftel-e-{{id}}">
+      <span class="err" id="ftel-e-{{id}}">Bez kontaktu Vám cenu nepošleme.</span>
+    </div>
+  </div>
+  <div class="field">
+    <label for="fpoz-{{id}}">Poznámka <span class="opt">(nepovinné)</span></label>
+    <textarea class="textarea" id="fpoz-{{id}}" name="poznamka" placeholder="Termín, co si chcete nechat, jak se dostaneme dovnitř…"></textarea>
+  </div>
+  <div class="field field--consent">
+    <label class="consent"><input type="checkbox" name="souhlas" required aria-describedby="fsou-e-{{id}}"> <span>Souhlasím se <a href="ochrana-osobnich-udaju.html">zpracováním údajů</a> pro přípravu nabídky. Nic jiného s&nbsp;nimi neděláme.</span></label>
+    <span class="err" id="fsou-e-{{id}}">Bez souhlasu Vám cenu poslat nemůžeme.</span>
+  </div>
+  <div>
+    <button class="btn btn--block" type="submit">Poslat fotky a&nbsp;chci cenu <span class="arr" aria-hidden="true">→</span></button>
+    <p class="hint" style="margin-top:12px;font-size:var(--t-xs);color:var(--muted);text-align:center">Písemnou cenu a&nbsp;termín pošleme do 24 hodin. Bez závazku.</p>
+  </div>
+  <div class="form__success" role="status">
+    <p class="form__success-t">Fotky máme. Děkujeme.</p>
+    <p>Do 24 hodin Vám pošleme písemnou cenu a&nbsp;návrh termínu. Kdyby z&nbsp;fotek něco nebylo jasné, ozveme se dřív.</p>
+  </div>
+</form>

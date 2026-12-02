@@ -1,0 +1,170 @@
+{
+ "url": "http://localhost:8765/",
+ "title": "Vyklízení bytů, domů a sklepů Dvůr Králové | OdvezemeTo.cz",
+ "description": "Vyklidíme byt, dům, sklep i garáž ve Dvoře Králové a okolí. Roztřídíme, odvezeme, zameteme. Cenu z fotek víte do 24 hodin, hotovo do týdne.",
+ "themeColor": [
+  "#1F1530"
+ ],
+ "text_colors": [
+  [
+   "#1f1530",
+   69
+  ],
+  [
+   "#645a75",
+   38
+  ],
+  [
+   "#ffffff",
+   37
+  ],
+  [
+   "#5b26b8",
+   20
+  ],
+  [
+   "#bdb1dc",
+   15
+  ],
+  [
+   "#7a3be0",
+   11
+  ],
+  [
+   "#c4adff",
+   9
+  ],
+  [
+   "#656070",
+   1
+  ]
+ ],
+ "background_colors": [
+  [
+   "#ffffff",
+   304
+  ],
+  [
+   "#1f1530",
+   62
+  ],
+  [
+   "#2a1f40",
+   33
+  ],
+  [
+   "#f1ebfc",
+   22
+  ],
+  [
+   "#eceae6",
+   20
+  ],
+  [
+   "#e4deee",
+   20
+  ],
+  [
+   "#f7f5fb",
+   20
+  ],
+  [
+   "#bfb9ba",
+   6
+  ],
+  [
+   "#7a3be0",
+   5
+  ],
+  [
+   "#c4adff",
+   1
+  ]
+ ],
+ "font_families": [
+  [
+   "Montserrat",
+   121
+  ],
+  [
+   "Manrope",
+   79
+  ]
+ ],
+ "font_weights": [
+  [
+   "Manrope 400",
+   69
+  ],
+  [
+   "Montserrat 700",
+   53
+  ],
+  [
+   "Montserrat 800",
+   51
+  ],
+  [
+   "Montserrat 900",
+   15
+  ],
+  [
+   "Manrope 600",
+   7
+  ],
+  [
+   "Manrope 700",
+   3
+  ],
+  [
+   "Montserrat 500",
+   2
+  ]
+ ],
+ "css_vars": {
+  "--violet": "#7A3BE0",
+  "--violet-deep": "#5B26B8",
+  "--ink": "#1F1530",
+  "--air": "#C4ADFF",
+  "--paper": "#F7F5FB",
+  "--muted": "#645A75",
+  "--line": "#E4DEEE",
+  "--clutter": "#8B857D",
+  "--wa": "#25D366",
+  "--white": "#FFFFFF",
+  "--violet-wash": "#F1EBFC",
+  "--violet-soft": "#DCCDF8",
+  "--ink-2": "#2A1F40",
+  "--ink-line": "#423658",
+  "--air-dim": "#BDB1DC",
+  "--clutter-wash": "#ECEAE6",
+  "--f-head": "\"Montserrat\", \"Segoe UI\", sans-serif",
+  "--f-body": "\"Manrope\", \"Segoe UI\", sans-serif",
+  "--t-xs": "0.8125rem",
+  "--t-sm": "0.9375rem",
+  "--t-base": "1.125rem",
+  "--t-lg": "1.3125rem",
+  "--t-xl": "clamp(1.5rem, 1.2rem + 1vw, 1.875rem)",
+  "--t-2xl": "clamp(1.875rem, 1.4rem + 2vw, 2.75rem)",
+  "--t-3xl": "clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem)",
+  "--t-hero": "clamp(2.75rem, 1.6rem + 5.2vw, 5.5rem)",
+  "--s1": "8px",
+  "--s2": "16px",
+  "--s3": "24px",
+  "--s4": "32px",
+  "--s5": "48px",
+  "--s6": "64px",
+  "--s7": "96px",
+  "--s8": "128px",
+  "--wrap": "1200px",
+  "--gutter": "clamp(16px, 4vw, 40px)",
+  "--r-card": "16px 4px 16px 16px",
+  "--r-btn": "12px 3px 12px 12px",
+  "--r-chip": "999px",
+  "--shift": "6px 6px 0",
+  "--shift-sm": "4px 4px 0",
+  "--ease": "cubic-bezier(.2, .7, .2, 1)",
+  "--dur": "220ms"
+ },
+ "wordmark": null
+}
