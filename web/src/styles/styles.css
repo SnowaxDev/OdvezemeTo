@@ -740,6 +740,7 @@ a.card:hover .card__go { transform: translateX(6px); background: var(--violet); 
 .room__stage { container-type: inline-size; }
 .item { font-size: clamp(.4375rem, 1.55cqi, .6875rem); letter-spacing: .08em; overflow: hidden; }
 .item span { pointer-events: none; }
+.item { min-width: 24px; min-height: 24px; } /* WCAG 2.5.8: dotykový cíl ≥ 24 px i na mobilu */
 .item--tall span { writing-mode: vertical-rl; transform: rotate(180deg); }
 
 /* ---- film (motion reel) ---- */
