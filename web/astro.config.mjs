@@ -15,4 +15,10 @@ export default defineConfig({
     sitemap({ filter: (p) => !p.includes("/404") && !p.includes("/admin") }),
   ],
   image: { responsiveStyles: false },
+  vite: {
+    build: {
+      // písma nikdy nevkládat do CSS jako data URI (kvůli cache a velikosti CSS)
+      assetsInlineLimit: (file) => (/\.(woff2?|ttf)$/.test(file) ? false : undefined),
+    },
+  },
 });

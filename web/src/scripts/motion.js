@@ -333,7 +333,7 @@
       var t = (v.duration && v.currentTime < v.duration - 0.05) ? v.currentTime : 0;
       if (v.dataset.sound !== "1") {
         v.dataset.sound = "1";
-        while (v.firstChild) v.removeChild(v.firstChild);
+        Array.prototype.slice.call(v.querySelectorAll("source")).forEach(function (el) { v.removeChild(el); }); /* titulky (track) zůstávají */
         v.src = "/assets/video/reel-1280-zvuk.mp4";
         v.addEventListener("loadedmetadata", function once() { v.removeEventListener("loadedmetadata", once); v.currentTime = t; play(); });
         v.load();

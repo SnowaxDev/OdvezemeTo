@@ -1,0 +1,148 @@
+[
+  {
+    "id": "cena",
+    "order": 1,
+    "eyebrow": "01 · Cena a&nbsp;objednání",
+    "title": "Cenu znáte předem. <span class=\"hl\">Písemně a&nbsp;i&nbsp;s&nbsp;tím, co v&nbsp;ní je.</span>",
+    "items": [
+      {
+        "q": "Kolik vyklízení stojí?",
+        "a": "<p>Záleží na objemu věcí, patře a&nbsp;přístupu. Proto chceme fotky – z&nbsp;nich do 24 hodin pošleme písemnou cenu. Konkrétní číslo bez fotek neříkáme, protože by to nebylo poctivé.</p>",
+        "open": true
+      },
+      {
+        "q": "Co všechno je v&nbsp;ceně?",
+        "a": "<p>Vynesení věcí (i&nbsp;z&nbsp;patra bez výtahu), třídění, odvoz, poplatky za skládku a&nbsp;zametení vyklizeného prostoru. K&nbsp;tomu fotky před a&nbsp;po a&nbsp;vážní lístky, kam věci skončily. Co v&nbsp;ceně není, napíšeme rovnou do nabídky.</p>"
+      },
+      {
+        "q": "Jak funguje cena z&nbsp;fotek?",
+        "a": "<p>Pošlete pár fotek a&nbsp;adresu přes <a href=\"/kontakt/#cena-z-fotek\">formulář</a>. Do druhého dne máte písemnou cenu, co v&nbsp;ní je, a&nbsp;návrh termínu. Bez prohlídky a&nbsp;bez závazku – pokud se nedomluvíme, nic neplatíte.</p>"
+      },
+      {
+        "q": "Platí cena z&nbsp;fotek i&nbsp;na místě?",
+        "a": "<p>Platí, když fotky odpovídají skutečnosti. Když na místě najdeme výrazně víc, než bylo vidět, řekneme Vám to před začátkem práce a&nbsp;domluvíme se. Nikdy nedoúčtováváme potichu.</p>"
+      },
+      {
+        "q": "Jaké fotky máme poslat?",
+        "a": "<p>Stačí 4–10 fotek z&nbsp;mobilu: celý prostor ode dveří, rohy, co je za dveřmi a&nbsp;ve skříních, sklep nebo půdu zvlášť. K&nbsp;tomu adresa, patro a&nbsp;jestli je výtah. Čím víc toho na fotkách je, tím přesnější cena.</p>"
+      },
+      {
+        "q": "Co když fotky nestačí?",
+        "a": "<p>U&nbsp;velkého domu nebo složitého přístupu domluvíme krátkou prohlídku zdarma v&nbsp;okolí Dvora Králové. Dál od nás to vyřešíme videohovorem.</p>"
+      },
+      {
+        "q": "Dá se ušetřit, když tam jsou ještě dobré věci?",
+        "a": "<p>Ano. Použitelné věci můžeme vykoupit a&nbsp;o&nbsp;jejich hodnotu bude cena nižší. Napište to do poznámky nebo je vyfoťte zvlášť.</p>"
+      },
+      {
+        "q": "Kde všude jezdíte?",
+        "a": "<p>Dvůr Králové nad Labem a&nbsp;okolí zhruba do 30 km: Trutnov, Jaroměř, Hostinné, Miletín, Hořice, Nová Paka. Hradec Králové a&nbsp;vzdálenější místa po dohodě.</p>"
+      }
+    ]
+  },
+  {
+    "id": "prubeh",
+    "order": 2,
+    "eyebrow": "02 · Průběh",
+    "title": "Termín potvrdíme spolu s&nbsp;cenou. <span class=\"hl\">Pak už platí.</span>",
+    "items": [
+      {
+        "q": "Jak rychle to zvládnete?",
+        "a": "<p>Cenu z&nbsp;fotek pošleme do 24 hodin, hotovo je do 7 dní od potvrzení. Když to hoří, zvládneme express do 48 hodin – příplatek za express uvidíte předem v&nbsp;nabídce.</p>"
+      },
+      {
+        "q": "Jak dlouho samotné vyklízení trvá?",
+        "a": "<p>Sklep nebo garáž často zvládneme během jednoho dopoledne. U&nbsp;bytu a&nbsp;domu napíšeme odhad délky rovnou s&nbsp;cenou.</p>"
+      },
+      {
+        "q": "Musím být u&nbsp;vyklízení?",
+        "a": "<p>Nemusíte. Stačí předat klíče. Průběžně Vám pošleme fotky a&nbsp;po skončení klíče vrátíme, kam potřebujete.</p>"
+      },
+      {
+        "q": "Můžu si některé věci nechat?",
+        "a": "<p>Samozřejmě. Napište do poznámky, co zůstává, nebo věci na místě označte. Když si nejsme jistí, zeptáme se – raději dvakrát.</p>"
+      },
+      {
+        "q": "Rozeberete i&nbsp;nábytek?",
+        "a": "<p>Ano, demontáž nábytku umíme. Napište nám, o&nbsp;jaké kusy jde, ať s&nbsp;tím počítáme v&nbsp;ceně.</p>"
+      },
+      {
+        "q": "Uklidíte po sobě?",
+        "a": "<p>Vyklizený prostor vždycky zameteme. Základní úklid po vyklizení se dá domluvit – stačí to napsat do poznámky.</p>"
+      }
+    ]
+  },
+  {
+    "id": "veci",
+    "order": 3,
+    "eyebrow": "03 · Věci a&nbsp;odpad",
+    "title": "Nic na jednu hromadu. <span class=\"hl\">Víte, kam co skončilo.</span>",
+    "items": [
+      {
+        "q": "Co se stane s&nbsp;věcmi, které jsou ještě dobré?",
+        "a": "<p>Darujeme je dál lidem, kterým pomohou, nebo je od Vás vykoupíme a&nbsp;o&nbsp;to snížíme cenu. Kovy jdou do výkupu, elektro a&nbsp;spotřebiče k&nbsp;recyklaci.</p>"
+      },
+      {
+        "q": "Doložíte, kam věci skončily?",
+        "a": "<p>Ano. Dostanete vážní lístky ze skládky a&nbsp;sběru a&nbsp;přehled, co jsme darovali a&nbsp;co šlo k&nbsp;recyklaci. Víte přesně, kam co skončilo.</p>"
+      },
+      {
+        "q": "Co neodvážíte?",
+        "a": "<p>Azbest a&nbsp;eternit, barvy a&nbsp;ředidla, chemikálie, oleje a&nbsp;léčiva. Na tyhle věci zprostředkujeme oprávněnou firmu a&nbsp;poradíme, kam s&nbsp;nimi.</p>"
+      },
+      {
+        "q": "Odvezete i&nbsp;spotřebiče a&nbsp;elektroniku?",
+        "a": "<p>Ano, jako součást vyklízení. Lednice, pračky, televize a&nbsp;další elektro odvezeme k&nbsp;recyklaci.</p>"
+      }
+    ]
+  },
+  {
+    "id": "pozustalost",
+    "order": 4,
+    "eyebrow": "04 · Vyklizení po blízkém člověku",
+    "title": "Je nám líto Vaší ztráty. <span class=\"hl\">Termín je na Vás.</span>",
+    "intro": "<p class=\"lead\">Víme, že to není jen o&nbsp;věcech. Postupujeme v&nbsp;klidu a&nbsp;nic nevyhodíme bez dohody s&nbsp;Vámi.</p>",
+    "items": [
+      {
+        "q": "Jak postupujete při vyklizení bytu po blízkém člověku?",
+        "a": "<p>Osobní věci, fotografie, dokumenty a&nbsp;cennosti pečlivě uložíme do krabic pro rodinu. Nic nevyhodíme bez dohody. Vše nafotíme a&nbsp;předání potvrdíme předávacím protokolem.</p>"
+      },
+      {
+        "q": "Musí být rodina u&nbsp;vyklízení?",
+        "a": "<p>Nemusí. Průběžně Vám pošleme fotky, a&nbsp;když něco nebude jasné, zavoláme. Klíče předáme, kam potřebujete.</p>"
+      },
+      {
+        "q": "Jak rychle se to musí stihnout?",
+        "a": "<p>Nikam nespěcháme. Termín je na Vás – ozvěte se, až budete připravení. Cenu z&nbsp;fotek můžete mít dopředu a&nbsp;rozhodnout se později.</p>"
+      },
+      {
+        "q": "Co když najdete dokumenty, fotky nebo cennosti?",
+        "a": "<p>Uložíme je stranou do krabic pro rodinu a&nbsp;předáme Vám je. Nic takového nevyhazujeme ani nedarujeme.</p>"
+      },
+      {
+        "q": "Je potřeba mít vyřízené dědictví?",
+        "a": "<p>Právní stránku za Vás neřešíme. Jen se zeptáme, jestli je vyklizení domluvené se všemi dědici. Obvykle se vyklízí po skončení dědického řízení, dříve po dohodě všech dědiců.</p>"
+      }
+    ]
+  },
+  {
+    "id": "firmy",
+    "order": 5,
+    "eyebrow": "05 · Pro firmy a&nbsp;správce",
+    "title": "Realitky, SVJ a&nbsp;pronajímatelé. <span class=\"hl\">Jeden spolehlivý partner.</span>",
+    "items": [
+      {
+        "q": "Spolupracujete s&nbsp;realitními kancelářemi?",
+        "a": "<p>Ano. Makléř doporučí, platí prodávající. Prodávající dostane cenu z&nbsp;fotek do 24 hodin, vyklizeno je do 7 dní a&nbsp;k&nbsp;inzerátu máte fotky před a&nbsp;po. Klíče řešíme i&nbsp;bez přítomnosti majitele. Odměnu za doporučení domluvíme individuálně. <a href=\"/pro-realitky/\">Více pro realitky</a></p>"
+      },
+      {
+        "q": "Vyklízíte pro SVJ a&nbsp;správce domů?",
+        "a": "<p>Ano – sklepy, kočárkárny, půdy, společné prostory i&nbsp;kanceláře. Na opakované zakázky nabízíme rámcovou smlouvu. <a href=\"/firmy-a-svj/\">Více pro firmy a&nbsp;SVJ</a></p>"
+      },
+      {
+        "q": "Vyklidíte byt po nájemníkovi?",
+        "a": "<p>Ano. Vyklidíme, odvezeme a&nbsp;nafotíme stav bytu, abyste měli podklady. <a href=\"/po-najemnikovi/\">Jak postupujeme po nájemníkovi</a></p>"
+      }
+    ]
+  }
+]

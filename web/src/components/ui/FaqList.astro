@@ -1,0 +1,8 @@
+---
+/** Seznam otázek (details/summary). Obsah je HTML z kolekce faq nebo ze stránky. */
+interface Props { items: { q: string; a: string; open?: boolean }[] }
+const { items } = Astro.props;
+---
+<div class="faq">
+  {items.map((i) => <details open={i.open}><summary set:html={i.q} /><div class="faq__a" set:html={i.a} /></details>)}
+</div>
