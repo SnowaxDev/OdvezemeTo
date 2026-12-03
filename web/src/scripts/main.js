@@ -97,53 +97,7 @@
     reveals.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  /* formulář „cena z fotek" */
-  document.querySelectorAll("form[data-quote]").forEach(function (form) {
-    var drop = form.querySelector(".drop");
-    var file = form.querySelector('input[type="file"]');
-    var list = form.querySelector(".drop__list");
-    function renderFiles(files) {
-      if (!list) return;
-      list.innerHTML = "";
-      Array.prototype.slice.call(files, 0, 12).forEach(function (f) {
-        var li = document.createElement("li"); li.textContent = f.name; list.appendChild(li);
-      });
-      if (files.length > 12) { var more = document.createElement("li"); more.textContent = "+ " + (files.length - 12) + " dalších"; list.appendChild(more); }
-    }
-    if (drop && file) {
-      ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.add("is-over"); }); });
-      ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.remove("is-over"); }); });
-      file.addEventListener("change", function () { renderFiles(file.files); });
-    }
-
-    function validate(field) {
-      var wrap = field.closest(".field");
-      var ok = field.checkValidity();
-      field.setAttribute("aria-invalid", ok ? "false" : "true");
-      if (wrap) wrap.classList.toggle("has-error", !ok);
-      return ok;
-    }
-    form.querySelectorAll("[required]").forEach(function (f) {
-      f.addEventListener("blur", function () { if (f.value) validate(f); });
-      f.addEventListener("input", function () { if (f.getAttribute("aria-invalid") === "true") validate(f); });
-      f.addEventListener("change", function () { if (f.getAttribute("aria-invalid") === "true") validate(f); });
-    });
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var firstBad = null;
-      form.querySelectorAll("[required]").forEach(function (f) { if (!validate(f) && !firstBad) firstBad = f; });
-      if (firstBad) { firstBad.focus(); return; }
-      var btn = form.querySelector('button[type="submit"]');
-      if (btn) { btn.disabled = true; btn.textContent = "Odesíláme…"; }
-      /* TODO: napojit na backend (Formspree / vlastní endpoint). Do té doby jen potvrzení. */
-      setTimeout(function () {
-        form.classList.add("is-sent");
-        var ok = form.querySelector(".form__success");
-        if (ok) { ok.setAttribute("tabindex", "-1"); ok.focus(); }
-      }, 700);
-    });
-  });
+  /* formulář „cena z fotek": viz quote-form.js */
 
   /* rok v patičce */
   var yr = document.querySelector("[data-year]");
