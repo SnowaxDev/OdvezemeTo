@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env.E2E_PORT || 4321);
+export const API_PORT = Number(process.env.E2E_API_PORT || 4322);
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 60_000,
@@ -10,11 +11,21 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: { baseURL: `http://localhost:${PORT}`, trace: "off" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } }],
-  webServer: {
-    // build musí proběhnout předem (npm run build); preview servíruje dist včetně 404
-    command: `node tests/serve-static.mjs ${PORT}`, // statický build (adapter vercel nemá preview)
-    url: `http://localhost:${PORT}/`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 60_000,
-  },
+  webServer: [
+    {
+      // statický build (npm run build předem); adapter vercel nemá `astro preview`
+      command: `node tests/serve-static.mjs ${PORT}`,
+      url: `http://localhost:${PORT}/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      // API formuláře v mock režimu (paměťová DB, úložiště a maily) pro form.spec.ts
+      command: `npx astro dev --port ${API_PORT} --ignore-lock`,
+      url: `http://localhost:${API_PORT}/kontakt/`,
+      env: { MOCK_SERVICES: "1" },
+      reuseExistingServer: false, // čerstvá paměťová DB = čistý rate limit
+      timeout: 120_000,
+    },
+  ],
 });

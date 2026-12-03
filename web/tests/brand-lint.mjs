@@ -62,7 +62,8 @@ for (const f of pages) {
   if (title.length > 70) problems.push(`${name}: title ${title.length} znaků`);
   const desc = (html.match(/<meta name="description" content="([^"]*)"/) || [])[1] || "";
   if (!desc) problems.push(`${name}: chybí description`);
-  if (!is404 && !/<link rel="canonical"/.test(html)) problems.push(`${name}: chybí canonical`);
+  const noindex = /name="robots" content="noindex/.test(html);
+  if (!is404 && !noindex && !/<link rel="canonical"/.test(html)) problems.push(`${name}: chybí canonical`);
   if (is404 && !/noindex/.test(html)) problems.push(`${name}: 404 musí mít noindex`);
   for (const m of text.matchAll(LOWER_VY)) problems.push(`${name}: malé oslovení '${m[1]}'`);
   for (const m of html.matchAll(/data-todo="([^"]+)"/g)) todos.set(m[1], (todos.get(m[1]) || new Set()).add(name));

@@ -19,11 +19,11 @@ const MAX_JSON_BYTES = 64 * 1024;
 
 /** Kam no-JS fallback přesměruje. */
 export const NOJS_REDIRECT = {
-  ok: "/kontakt/?odeslano=1#cena-z-fotek",
-  invalid: "/kontakt/?chyba=1#cena-z-fotek",
-  photos: "/kontakt/?chyba=fotky#cena-z-fotek",
-  limit: "/kontakt/?chyba=limit#cena-z-fotek",
-  server: "/kontakt/?chyba=server#cena-z-fotek",
+  ok: "/poptavka/odeslano/",
+  invalid: "/poptavka/chyba/",
+  photos: "/poptavka/fotky/",
+  limit: "/poptavka/limit/",
+  server: "/poptavka/server/",
 } as const;
 
 const fakeOk = () => json({ ok: true, id: crypto.randomUUID() });

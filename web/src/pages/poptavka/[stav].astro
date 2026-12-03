@@ -1,0 +1,38 @@
+---
+/**
+ * Výsledek odeslání formuláře bez JavaScriptu (no-JS fallback z /api/poptavka → 303 sem).
+ * S JavaScriptem se stav ukazuje přímo ve formuláři a sem se nechodí.
+ */
+import Base from "../../layouts/Base.astro";
+import QuoteForm from "../../components/form/QuoteForm.astro";
+import Ph from "../../components/ui/Ph.astro";
+
+export function getStaticPaths() {
+  return [
+    { params: { stav: "odeslano" }, props: { ok: true, h: "Fotky máme.", hl: "Děkujeme.", p: "Do 24 hodin Vám pošleme písemnou cenu a návrh termínu. Kdyby z fotek něco nebylo jasné, ozveme se dřív." } },
+    { params: { stav: "chyba" }, props: { ok: false, h: "Něco chybí.", hl: "Zkuste to prosím znovu.", p: "Ve formuláři chyběl povinný údaj (adresa nebo obec, jméno, telefon nebo e-mail, souhlas), nebo byl některý údaj příliš dlouhý. Vyplňte ho prosím znovu níže." } },
+    { params: { stav: "fotky" }, props: { ok: false, h: "Fotky se nevešly.", hl: "Pošlete jich méně.", p: "Bez JavaScriptu umíme přijmout nejvýš 3 fotky, dohromady do 4 MB, ve formátu JPEG, PNG, WebP nebo HEIC. Pošlete prosím menší výběr – další fotky můžete poslat, až se Vám ozveme." } },
+    { params: { stav: "limit" }, props: { ok: false, h: "Teď toho přišlo moc.", hl: "Zkuste to za chvíli.", p: "Z Vašeho připojení přišlo za poslední hodinu hodně poptávek najednou. Zkuste to prosím později." } },
+    { params: { stav: "server" }, props: { ok: false, h: "Odeslání se nepovedlo.", hl: "Chyba je u nás.", p: "Poptávku se nám teď nepodařilo uložit. Zkuste to prosím znovu za pár minut." } },
+  ];
+}
+const { ok, h, hl, p } = Astro.props;
+---
+<Base title={`${ok ? "Poptávka odeslána" : "Poptávka neodeslána"} | OdvezemeTo.cz`} desc="Výsledek odeslání formuláře Cena z fotek do 24 hodin." page="kontakt" noindex>
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Cena z&nbsp;fotek do 24 hodin</p>
+    <h1 style="margin-top:20px">{h} <span class="hl">{hl}</span></h1>
+    <p class="lead" style="max-width:56ch" role={ok ? "status" : "alert"}>{p}</p>
+    {ok && <div class="btn-row"><a class="btn" href="/">Zpět na úvod <span class="arr" aria-hidden="true">→</span></a><a class="link-arrow" href="/jak-to-funguje/">Co bude dál</a></div>}
+    {!ok && <p style="margin-top:16px;color:var(--air-dim)">Spěcháte? Zavolejte nám: <Ph k="telefon" /></p>}
+  </div>
+</section>
+{!ok && (
+  <section class="section" id="cena-z-fotek" aria-label="Formulář cena z fotek">
+    <div class="wrap wrap--narrow">
+      <div class="form-card"><QuoteForm id="znovu" /></div>
+    </div>
+  </section>
+)}
+</Base>

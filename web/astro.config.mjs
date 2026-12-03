@@ -12,7 +12,7 @@ export default defineConfig({
   trailingSlash: "ignore",
   build: { format: "directory", inlineStylesheets: "auto" },
   integrations: [
-    sitemap({ filter: (p) => !p.includes("/404") && !p.includes("/admin") }),
+    sitemap({ filter: (p) => !p.includes("/404") && !p.includes("/admin") && !p.includes("/poptavka/") }),
   ],
   image: { responsiveStyles: false },
   vite: {

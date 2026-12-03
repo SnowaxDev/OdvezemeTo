@@ -11,6 +11,7 @@ export const prerender = false;
 export const GET: APIRoute = async () => {
   const s = await getServices();
   const mock = getMockServices();
-  if (!s || s.config.mode !== "mock" || !mock) return new Response("Nenalezeno", { status: 404 });
+  // nikdy na Vercelu (ani v preview s MOCK_SERVICES=1) – jen lokální vývoj a CI
+  if (process.env.VERCEL || !s || s.config.mode !== "mock" || !mock) return new Response("Nenalezeno", { status: 404 });
   return json({ mails: mock.mailer.sent, inquiries: [...mock.db.inquiries.values()] });
 };

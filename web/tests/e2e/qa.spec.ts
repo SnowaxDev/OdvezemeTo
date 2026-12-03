@@ -45,7 +45,7 @@ test("sitemap a robots", async ({ request }) => {
   const sm = await request.get("/sitemap-0.xml");
   expect(sm.ok()).toBeTruthy();
   const xml = await sm.text();
-  for (const p of PAGES.filter((p) => p !== "/404.html")) expect(xml, p).toContain(p === "/" ? "</loc>" : p);
+  for (const p of PAGES.filter((p) => p !== "/404.html" && !p.startsWith("/poptavka/"))) expect(xml, p).toContain(p === "/" ? "</loc>" : p);
   expect(xml).not.toContain("404");
   const rb = await request.get("/robots.txt");
   expect(await rb.text()).toContain("Sitemap:");

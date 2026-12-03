@@ -63,11 +63,11 @@ Max. 3 fotky, celkem ≤ 4 MB (limit těla Vercel funkce je ~4,5 MB; větší po
 
 | Situace | Location |
 |---|---|
-| odesláno (i tiché odmítnutí bota) | `/kontakt/?odeslano=1#cena-z-fotek` |
-| chybné / chybějící pole | `/kontakt/?chyba=1#cena-z-fotek` |
-| moc fotek / moc velké / špatný formát | `/kontakt/?chyba=fotky#cena-z-fotek` |
-| rate limit | `/kontakt/?chyba=limit#cena-z-fotek` |
-| chyba serveru / chybí konfigurace | `/kontakt/?chyba=server#cena-z-fotek` |
+| odesláno (i tiché odmítnutí bota) | `/poptavka/odeslano/` |
+| chybné / chybějící pole | `/poptavka/chyba/` |
+| moc fotek / moc velké / špatný formát | `/poptavka/fotky/` |
+| rate limit | `/poptavka/limit/` |
+| chyba serveru / chybí konfigurace | `/poptavka/server/` |
 
 ### `/api/upload`
 

@@ -485,6 +485,8 @@ function initForm(form) {
     }
     const body = await res.json().catch(() => null);
     if (res.ok && body && body.ok) {
+      const okTitle = form.querySelector(".form__success-t");
+      if (okTitle && !payload.photos.length) okTitle.textContent = "Poptávku máme. Děkujeme.";
       form.classList.add("is-sent");
       const ok = form.querySelector(".form__success");
       if (ok) { ok.setAttribute("tabindex", "-1"); ok.focus(); }

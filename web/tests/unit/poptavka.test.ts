@@ -164,7 +164,7 @@ describe("no-JS fallback (multipart)", () => {
   };
   const jpeg = (bytes: number, name = "a.jpg") => new File([new Uint8Array(bytes)], name, { type: "image/jpeg" });
 
-  it("úspěch → 303 na /kontakt/?odeslano=1 a fotky v úložišti", async () => {
+  it("úspěch → 303 na /poptavka/odeslano/ a fotky v úložišti", async () => {
     const res = await handlePoptavka(form((fd) => { fd.append("fotky", jpeg(1000)); fd.append("fotky", jpeg(2000, "b.jpg")); }), { services: s, ip: IP });
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe(NOJS_REDIRECT.ok);
@@ -174,23 +174,23 @@ describe("no-JS fallback (multipart)", () => {
     expect(s.storage.objects.size).toBe(2);
   });
 
-  it("víc než 3 fotky → ?chyba=fotky", async () => {
+  it("víc než 3 fotky → /poptavka/fotky/", async () => {
     const res = await handlePoptavka(form((fd) => { for (let i = 0; i < 4; i++) fd.append("fotky", jpeg(100)); }), { services: s, ip: IP });
     expect(res.headers.get("location")).toBe(NOJS_REDIRECT.photos);
     expect(s.db.inquiries.size).toBe(0);
   });
 
-  it("celkem nad 4 MB → ?chyba=fotky", async () => {
+  it("celkem nad 4 MB → /poptavka/fotky/", async () => {
     const res = await handlePoptavka(form((fd) => { fd.append("fotky", jpeg(3 * 1024 * 1024)); fd.append("fotky", jpeg(1.5 * 1024 * 1024)); }), { services: s, ip: IP });
     expect(res.headers.get("location")).toBe(NOJS_REDIRECT.photos);
   });
 
-  it("chybějící povinné pole → ?chyba=1", async () => {
+  it("chybějící povinné pole → /poptavka/chyba/", async () => {
     const res = await handlePoptavka(form((fd) => fd.delete("souhlas")), { services: s, ip: IP });
     expect(res.headers.get("location")).toBe(NOJS_REDIRECT.invalid);
   });
 
-  it("bez konfigurace → ?chyba=server", async () => {
+  it("bez konfigurace → /poptavka/server/", async () => {
     const res = await handlePoptavka(form(), { services: null, ip: IP });
     expect(res.headers.get("location")).toBe(NOJS_REDIRECT.server);
   });
