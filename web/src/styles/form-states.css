@@ -1,0 +1,68 @@
+/* OdvezemeTo.cz — stavy formuláře „Cena z fotek“: průběh nahrávání fotek, odebrání, alert, honeypot.
+   Barvy jen přes existující proměnné z tokens.css. */
+
+/* seznam vybraných fotek – nad neviditelným file inputem, aby šlo klikat na „Odebrat“ */
+.drop__list { position: relative; z-index: 1; width: 100%; max-width: 560px; margin-inline: auto; }
+.drop__list:empty { display: none; }
+.drop__list li.drop__item {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px;
+  width: 100%; padding: 10px 12px; text-align: left;
+  background: var(--white); color: var(--ink); border: 2px solid var(--line); border-radius: var(--r-card);
+  font-size: var(--t-xs); font-weight: 600; cursor: default;
+}
+.drop__name { grid-column: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-head); font-weight: 700; }
+.drop__pct { grid-column: 2; font-variant-numeric: tabular-nums; color: var(--muted); }
+.drop__remove {
+  grid-column: 3; grid-row: 1 / span 2; min-height: 44px; padding: 6px 12px;
+  background: transparent; border: 2px solid var(--field); border-radius: var(--r-btn); color: var(--ink);
+  font: 700 var(--t-xs)/1 var(--f-head); cursor: pointer; transition: border-color var(--dur), background var(--dur);
+}
+.drop__remove:hover { border-color: var(--ink); background: var(--violet-wash); }
+.drop__remove:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.drop__status { grid-column: 1 / span 2; color: var(--muted); font-weight: 600; }
+.drop__bar { grid-column: 1 / span 2; display: block; height: 6px; background: var(--violet-wash); border-radius: var(--r-chip); overflow: hidden; }
+.drop__bar > span { display: block; height: 100%; width: 0; background: var(--violet); border-radius: inherit; transition: width var(--dur) var(--ease); }
+.drop__item[data-state="done"] { border-color: var(--air); }
+.drop__item[data-state="done"] .drop__status { color: var(--violet-deep); font-weight: 700; }
+.drop__item[data-state="done"] .drop__status::before { content: "✓ "; }
+.drop__item[data-state="done"] .drop__bar,
+.drop__item[data-state="error"] .drop__bar { display: none; }
+.drop__item[data-state="error"] { border-color: var(--error); box-shadow: inset 4px 0 0 var(--error); }
+.drop__item[data-state="error"] .drop__status { color: var(--error); font-weight: 700; white-space: normal; }
+.drop__item[data-state="preparing"] .drop__bar > span,
+.drop__item[data-state="pending"] .drop__bar > span { width: 12% !important; opacity: .5; }
+.drop__list li.drop__note {
+  width: 100%; padding: 8px 12px; text-align: left; border-radius: var(--r-card);
+  background: var(--violet-wash); color: var(--ink); font-weight: 700;
+}
+
+/* hláška o výpadku sítě / limitu – uvnitř formuláře */
+.form__alert:empty { display: none; }
+.form__alert {
+  display: grid; gap: var(--s2); justify-items: start; padding: var(--s2) var(--s3);
+  background: var(--white); color: var(--ink); border: 2px solid var(--error); border-radius: var(--r-card);
+  box-shadow: inset 6px 0 0 var(--error); font-weight: 600; font-size: var(--t-sm);
+}
+.form__alert:focus { outline: none; }
+.form__alert p { display: flex; gap: 10px; align-items: flex-start; margin: 0; }
+.form__alert p::before {
+  content: "!"; display: inline-grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px; margin-top: 1px;
+  border-radius: 50%; background: var(--error); color: var(--white); font-size: .8rem; font-weight: 800;
+}
+.form__retry { --fg: var(--ink); }
+
+/* honeypot: mimo obrazovku (ne display:none, ať ho boti vyplní); čtečky slyší „Nevyplňujte“ */
+.form__hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+.form__turnstile { min-height: 65px; }
+
+/* tlačítko během odesílání */
+.form button[type="submit"][disabled] { cursor: progress; }
+
+@media (prefers-reduced-motion: reduce) {
+  .drop__bar > span, .drop__remove { transition: none; }
+}
+@media (forced-colors: active) {
+  .drop__bar > span { background: Highlight; }
+  .form__alert { border-color: CanvasText; }
+}

@@ -2,6 +2,9 @@
 /** Formulář „Cena z fotek do 24 hodin“. id = unikátní přípona na stránce, typ = předvybraná volba. */
 interface Props { id: string; typ?: "byt" | "dum" | "sklep" | "pozustalost" | "firma" | "" }
 const { id, typ = "" } = Astro.props;
+/* Cloudflare Turnstile je volitelný: widget se vloží jen když je při buildu nastavený PUBLIC_TURNSTILE_SITE_KEY
+   (server ho ověřuje, jen když jsou nastavené i TURNSTILE_SITE_KEY + TURNSTILE_SECRET_KEY). */
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "";
 ---
 <form class="form" data-quote action="/api/poptavka" method="post" enctype="multipart/form-data" novalidate>
   <div class="field">
@@ -18,12 +21,13 @@ const { id, typ = "" } = Astro.props;
   <div class="field">
     <label for={`ffoto-${id}`}>Fotky prostoru</label>
     <div class="drop">
-      <input id={`ffoto-${id}`} name="fotky" type="file" accept="image/*" multiple aria-describedby={`ffoto-h-${id}`}>
+      <input id={`ffoto-${id}`} name="fotky" type="file" accept="image/*,.heic,.heif" multiple aria-describedby={`ffoto-h-${id} ffoto-e-${id}`}>
       <svg class="drop__icon" viewBox="0 0 52 52" aria-hidden="true"><path d="M30 10H16a8 8 0 0 0-8 8v16a8 8 0 0 0 8 8h14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="24" y="18" width="22" height="18" rx="4" fill="currentColor"/></svg>
       <strong>Přetáhněte fotky sem, nebo klepněte</strong>
       <small id={`ffoto-h-${id}`}>Stačí 4–10 fotek z&nbsp;mobilu: celý prostor, rohy, co je za dveřmi. Do videohovoru se dá přejít i&nbsp;potom.</small>
       <ul class="drop__list" aria-live="polite"></ul>
     </div>
+    <span class="err" id={`ffoto-e-${id}`}>Některou z&nbsp;fotek se nepodařilo ověřit. Zkuste ji prosím odebrat a&nbsp;nahrát znovu.</span>
   </div>
   <div class="form__row form__row--2">
     <div class="field">
@@ -56,6 +60,18 @@ const { id, typ = "" } = Astro.props;
     <label class="consent"><input type="checkbox" name="souhlas" required aria-describedby={`fsou-e-${id}`}> <span>Souhlasím se <a href="/ochrana-osobnich-udaju/">zpracováním údajů</a> pro přípravu nabídky. Nic jiného s&nbsp;nimi neděláme.</span></label>
     <span class="err" id={`fsou-e-${id}`}>Bez souhlasu Vám cenu poslat nemůžeme.</span>
   </div>
+  <div class="form__hp">
+    <label for={`fweb-${id}`}>Nevyplňujte</label>
+    <input id={`fweb-${id}`} name="website" type="text" tabindex="-1" autocomplete="off">
+  </div>
+  {turnstileSiteKey && (
+    <div class="field form__turnstile">
+      <div class="cf-turnstile" data-sitekey={turnstileSiteKey} data-language="cs" data-theme="light" data-size="flexible"></div>
+      <span class="err" id={`fts-e-${id}`}>Ověření, že nejste robot, se nepovedlo. Zkuste to prosím znovu.</span>
+    </div>
+  )}
+  {turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+  <div class="form__alert" role="alert" tabindex="-1"></div>
   <div>
     <button class="btn btn--block" type="submit">Poslat fotky a&nbsp;chci cenu <span class="arr" aria-hidden="true">→</span></button>
     <p class="hint" style="margin-top:12px;font-size:var(--t-xs);color:var(--muted);text-align:center">Písemnou cenu a&nbsp;termín pošleme do 24 hodin. Bez závazku.</p>
