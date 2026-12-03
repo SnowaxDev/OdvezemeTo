@@ -1,0 +1,44 @@
+---
+import Logo from "./Logo.astro";
+import { services, situations, main, SUB } from "../../data/nav";
+interface Props { page: string }
+const { page } = Astro.props;
+const cur = (k: string) => (k === page ? "page" : undefined);
+---
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="OdvezemeTo.cz – domů">
+      <Logo id="h" />
+      <span><span class="logo__word">Odveze<span>meTo.cz</span></span><span class="logo__tag">VYKLÍZENÍ · ODVOZ · ÚKLID</span></span>
+    </a>
+    <nav class="nav" aria-label="Hlavní navigace">
+      <ul>
+        <li class="nav__item">
+          <button class="nav__trigger" type="button" aria-expanded="false" aria-controls="drop-sluzby" data-nav="sluzby" style={SUB.has(page) ? "color:var(--violet-deep)" : undefined}>Služby <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="nav__drop" id="drop-sluzby">
+            <span class="nav__label">Co vyklízíme</span>
+            {services.map((l) => <a href={l.href} data-nav={l.key} aria-current={cur(l.key)}>{l.label}<small>{l.small}</small></a>)}
+            <span class="nav__label">Situace</span>
+            {situations.map((l) => <a href={l.href} data-nav={l.key} aria-current={cur(l.key)}>{l.label}<small>{l.small}</small></a>)}
+          </div>
+        </li>
+        {main.map((l) => <li><a href={l.href} data-nav={l.key} aria-current={cur(l.key)}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="btn btn--sm header-cta" href="/kontakt/#cena-z-fotek">Chci cenu z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a>
+    <div class="progress" aria-hidden="true"><span class="progress__bar"></span><span class="progress__box"></span></div>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Otevřít menu"><span></span></button>
+  </div>
+</header>
+<div class="mobile-nav" id="mobile-nav">
+  <ul>
+    <li class="mobile-nav__label">Co vyklízíme</li>
+    {services.map((l) => <li class="mobile-nav__sub"><a href={l.href} data-nav={l.key} aria-current={cur(l.key)}>{l.label}</a></li>)}
+    <li class="mobile-nav__label">Situace</li>
+    {situations.map((l) => <li class="mobile-nav__sub"><a href={l.href} data-nav={l.key} aria-current={cur(l.key)}>{l.label}</a></li>)}
+    <li class="mobile-nav__label">OdvezemeTo</li>
+    {main.map((l) => <li><a href={l.href} data-nav={l.key} aria-current={cur(l.key)}>{l.label}</a></li>)}
+  </ul>
+  <a class="btn btn--block" href="/kontakt/#cena-z-fotek">Chci cenu z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a>
+</div>

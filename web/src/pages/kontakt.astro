@@ -1,0 +1,118 @@
+---
+// Převedeno z prototypu src/pages/kontakt.html
+import { withSite } from "../data/site";
+import Base from "../layouts/Base.astro";
+import QuoteForm from "../components/form/QuoteForm.astro";
+import Ph from "../components/ui/Ph.astro";
+const schema = withSite({"@context": "https://schema.org", "@graph": [{"@type": "ContactPage", "name": "Kontakt – cena z fotek do 24 hodin", "url": "https://odvezemeto.cz/kontakt/", "about": {"@type": "LocalBusiness", "name": "OdvezemeTo.cz", "url": "https://odvezemeto.cz/", "areaServed": ["Dvůr Králové nad Labem", "Trutnov", "Jaroměř", "Hostinné", "Miletín", "Hořice", "Nová Paka", "Hradec Králové"], "address": {"@type": "PostalAddress", "addressLocality": "Dvůr Králové nad Labem", "addressCountry": "CZ"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Úvod", "item": "https://odvezemeto.cz/"}, {"@type": "ListItem", "position": 2, "name": "Kontakt", "item": "https://odvezemeto.cz/kontakt/"}]}]});
+---
+<Base title="Kontakt a cena z fotek – Dvůr Králové | OdvezemeTo.cz" desc="Pošlete pár fotek a adresu, do druhého dne máte písemnou cenu a termín. Vyklízení ve Dvoře Králové a okolí – cena z fotek do 24 hodin, bez závazku." page="kontakt" schema={schema}>
+<section class="page-hero xc-hero-short">
+  <span class="giant giant--bottom" aria-hidden="true">fotky</span>
+  <div class="wrap">
+    <ol class="crumbs" aria-label="Drobečková navigace">
+      <li><a href="/">Úvod</a></li>
+      <li aria-current="page">Kontakt</li>
+    </ol>
+    <p class="eyebrow">Cena z&nbsp;fotek do 24 hodin</p>
+    <h1 class="xc-h1-xl" style="margin-top:20px">Pošlete fotky. <span class="hl">Zítra víte cenu.</span></h1>
+    <p class="lead">Pár fotek z&nbsp;mobilu a&nbsp;adresa stačí. Do druhého dne máte písemnou cenu, co v&nbsp;ní je, a&nbsp;návrh termínu – bez prohlídky a&nbsp;bez závazku.</p>
+    <ul class="promises" aria-label="Naše tři sliby">
+      <li>Cena z&nbsp;fotek do 24 hodin</li>
+      <li>Hotovo do 7 dní, express do 48 h</li>
+      <li>Doložíme, kam věci skončily</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--wash" aria-labelledby="form-h">
+  <div class="wrap split split--top split--rev">
+    <div class="form-card xc-lift" id="cena-z-fotek"><QuoteForm id="kontakt" /></div>
+    <div class="stack">
+      <p class="eyebrow">Formulář cena z&nbsp;fotek</p>
+      <h2 id="form-h" style="font-size:var(--t-2xl)">Co vyfotit, <span class="hl">aby cena seděla</span></h2>
+      <p class="lead">Čím víc toho na fotkách je, tím přesnější cenu pošleme. Nemusí být hezké – stačí, když je na nich všechno.</p>
+      <ul class="checks">
+        <li>Celý prostor ode dveří, ideálně z&nbsp;rohu</li>
+        <li>Co je za dveřmi, ve skříních a&nbsp;pod postelí</li>
+        <li>Sklep, půdu nebo garáž zvlášť</li>
+        <li>Chodbu a&nbsp;schodiště, když je přístup složitější</li>
+      </ul>
+      <p>Cena platí, když fotky odpovídají skutečnosti. Když na místě najdeme výrazně víc, řekneme to před začátkem práce.</p>
+    </div>
+  </div>
+</section>
+
+<section class="hsteps" data-hscroll aria-labelledby="pak-h">
+  <div class="hsteps__sticky">
+    <div class="wrap hsteps__head">
+      <div class="head" style="margin-bottom:0">
+        <p class="eyebrow">Co se stane po odeslání</p>
+        <h2 id="pak-h">Tři kroky. <span class="hl">Žádné čekání naslepo.</span></h2>
+      </div>
+    </div>
+    <ol class="hsteps__track" style="list-style:none;margin:0">
+      <li class="hpanel"><h3>Hned</h3><p>Fotky a&nbsp;údaje dorazí k&nbsp;nám. Když z&nbsp;nich něco nebude jasné, ozveme se dřív, než pošleme cenu.</p></li>
+      <li class="hpanel hpanel--ink"><h3>Do 24 hodin</h3><p>Pošleme písemnou cenu, co v&nbsp;ní je a&nbsp;co ne, a&nbsp;návrh termínu. Rozhodnutí je na Vás, bez závazku.</p></li>
+      <li class="hpanel"><h3>Do 7 dní</h3><p>Po potvrzení vyklidíme, roztřídíme, odvezeme a&nbsp;zameteme. Dostanete fotky před/po a&nbsp;vážní lístky.</p></li>
+    </ol>
+    <div class="hsteps__rail" aria-hidden="true"><i></i><b></b></div>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="jinak-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Jiné cesty</p>
+      <h2 id="jinak-h">Raději jinak? <span class="hl">Taky dobře.</span></h2>
+      <p class="lead">Fotky můžete poslat i&nbsp;přes WhatsApp nebo e-mail. K&nbsp;fotkám připište adresu, patro a&nbsp;jestli je výtah.</p>
+    </div>
+    <div class="bento">
+      <div class="tile tile--air xc-c5 xc-r2 reveal">
+        <span class="mark" style="background:var(--white)"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6 24l1.6-4.8A10 10 0 1 1 11 23z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M11.5 11.5c0 3.5 3.5 7 7 7l1.5-2-2.5-1.2-1 1c-1.4-.6-2.4-1.6-3-3l1-1-1.2-2.5z" fill="currentColor"/></svg></span>
+        <span class="tile__k" style="margin-top:16px">Nejrychlejší</span>
+        <h3 style="font-size:clamp(2rem,1.2rem + 2.4vw,3.25rem)">WhatsApp</h3>
+        <p>Nejrychlejší cesta, když fotíte rovnou na místě. Fotky pošlete přímo z&nbsp;galerie.</p>
+        <p class="card__end" data-todo="whatsapp" style="margin-top:auto"><Ph k="whatsapp" style="font-family:var(--f-head);font-weight:800;font-size:var(--t-xl);color:var(--ink)" /></p>
+      </div>
+      <div class="tile xc-c7 xc-t3 reveal reveal-d1">
+        <div class="card__top"><div class="stack-sm"><span class="tile__k">Na rozmyšlenou</span><h3>Telefon</h3></div><span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 4h5l2 6-3 2a14 14 0 0 0 6 6l2-3 6 2v5a2 2 0 0 1-2 2C13 24 6 17 6 6a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></span></div>
+        <p>Když si nevíte rady, co vyfotit, nebo chcete domluvit prohlídku.</p>
+        <p data-todo="telefon" style="margin-top:auto"><Ph k="telefon" style="font-family:var(--f-head);font-weight:800;color:var(--ink)" /></p>
+      </div>
+      <div class="tile xc-c7 xc-t3 reveal reveal-d2">
+        <div class="card__top"><div class="stack-sm"><span class="tile__k">Hodně fotek</span><h3>E-mail</h3></div><span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="6" width="24" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M4 8l11 8 11-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg></span></div>
+        <p>Hodí se pro větší množství fotek nebo pro firmy, SVJ a&nbsp;realitní kanceláře.</p>
+        <p data-todo="email" style="margin-top:auto"><Ph k="email" style="font-family:var(--f-head);font-weight:800;color:var(--ink)" /></p>
+      </div>
+      <div class="tile tile--ink xc-c12 reveal">
+        <div class="split" style="align-items:start">
+          <div class="stack-sm">
+            <span class="tile__k">Když fotky nestačí</span>
+            <h3>Velký dům nebo složitý přístup?</h3>
+          </div>
+          <div class="stack-sm">
+            <p style="max-width:none">V&nbsp;okolí Dvora Králové přijedeme na krátkou prohlídku zdarma. Dál od nás to vyřešíme videohovorem – projdete s&nbsp;námi prostor s&nbsp;mobilem v&nbsp;ruce a&nbsp;cenu pošleme stejně rychle.</p>
+            <p style="max-width:none">Napište to do poznámky ve formuláři, ozveme se a&nbsp;domluvíme čas.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="kde-h">
+  <div class="wrap split">
+    <div class="stack">
+      <p class="eyebrow">Kde jezdíme</p>
+      <h2 id="kde-h">Dvůr Králové <span class="hl">a&nbsp;okolí</span></h2>
+      <p class="lead">Do zhruba 30 km jezdíme běžně. Hradec Králové a&nbsp;vzdálenější místa po dohodě – napište, kde to je.</p>
+    </div>
+    <ul class="towns">
+      <li class="is-home">Dvůr Králové nad Labem</li>
+      <li>Trutnov</li><li>Jaroměř</li><li>Hostinné</li><li>Miletín</li><li>Hořice</li><li>Nová Paka</li>
+      <li class="is-dim">Hradec Králové – po dohodě</li>
+    </ul>
+  </div>
+</section>
+</Base>

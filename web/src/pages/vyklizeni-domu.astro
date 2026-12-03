@@ -1,0 +1,190 @@
+---
+// Převedeno z prototypu src/pages/vyklizeni-domu.html
+import { withSite } from "../data/site";
+import Base from "../layouts/Base.astro";
+import QuoteForm from "../components/form/QuoteForm.astro";
+const schema = withSite({"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Úvod", "item": "https://odvezemeto.cz/"}, {"@type": "ListItem", "position": 2, "name": "Vyklizení domu", "item": "https://odvezemeto.cz/vyklizeni-domu/"}]}, {"@type": "Service", "name": "Vyklizení domu", "serviceType": "Vyklizení domu", "description": "Vyklizení celého domu včetně půdy, sklepa, dvora a kůlny ve Dvoře Králové a okolí. Třídění, darování, recyklace. Cena z fotek do 24 hodin, u velkých domů prohlídka zdarma.", "url": "https://odvezemeto.cz/vyklizeni-domu/", "areaServed": ["Dvůr Králové nad Labem", "Trutnov", "Jaroměř", "Hostinné", "Miletín", "Hořice", "Nová Paka", "Hradec Králové"], "provider": {"@type": "LocalBusiness", "name": "OdvezemeTo.cz", "url": "https://odvezemeto.cz/", "address": {"@type": "PostalAddress", "addressLocality": "Dvůr Králové nad Labem", "addressCountry": "CZ"}}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Jak dlouho vyklizení domu trvá?", "acceptedAnswer": {"@type": "Answer", "text": "Podle velikosti a toho, kolik je ve sklepě, na půdě a v kůlně. Obvykle je to práce na více dní. Přesný rozvrh pošleme s cenou a celé vyklizení stihneme do potvrzeného termínu, zpravidla do 7 dní."}}, {"@type": "Question", "name": "Stačí fotky, nebo se musíte přijet podívat?", "acceptedAnswer": {"@type": "Answer", "text": "U menšího domu často stačí fotky z každé místnosti, půdy, sklepa a dvora. U většího domu se v okolí Dvora Králové krátce přijedeme podívat zdarma, jinde projdeme dům přes videohovor."}}, {"@type": "Question", "name": "Co když v domě najdete dokumenty nebo cennosti?", "acceptedAnswer": {"@type": "Answer", "text": "Odložíme je stranou a předáme Vám. Nic osobního nevyhodíme bez dohody."}}, {"@type": "Question", "name": "Musí být někdo z nás celou dobu na místě?", "acceptedAnswer": {"@type": "Answer", "text": "Nemusí. Stačí předat klíče a říct, co si necháváte. Průběžně pošleme fotky, co je hotové."}}, {"@type": "Question", "name": "Vyklidíte i dvůr a věci venku?", "acceptedAnswer": {"@type": "Answer", "text": "Ano, dvůr, kůlnu i věci odložené na zahradě. Napište nám, co tam je, a přidejte fotky. Nebezpečný odpad (barvy, oleje, chemikálie, eternit) neodvážíme – zprostředkujeme oprávněnou firmu."}}, {"@type": "Question", "name": "Prodáváme dům. Zvládnete to do termínu prohlídek?", "acceptedAnswer": {"@type": "Answer", "text": "Termín potvrdíme spolu s cenou, aby sedl na Váš plán. Po vyklizení dostanete fotky před/po, které se hodí i makléři."}}]}]});
+---
+<Base title="Vyklizení domu Dvůr Králové a okolí | OdvezemeTo.cz" desc="Vyklidíme celý dům včetně půdy, sklepa, dvora a kůlny ve Dvoře Králové a okolí. Třídíme, darujeme, recyklujeme. Cena z fotek do 24 hodin, nebo prohlídka zdarma." page="dum" schema={schema}>
+<section class="page-hero">
+  <span class="giant giant--bottom" aria-hidden="true">dům</span>
+  <div class="wrap split">
+    <div>
+      <ol class="crumbs" aria-label="Drobečková navigace"><li><a href="/">Úvod</a></li><li aria-current="page">Vyklizení domu</li></ol>
+      <p class="eyebrow">Vyklizení domu · Dvůr Králové a&nbsp;okolí</p>
+      <h1 style="margin-top:20px">Celý dům. <span class="hl">Od&nbsp;půdy po dvůr.</span></h1>
+      <p class="lead">Obytné místnosti, půda, sklep, kůlna i&nbsp;dvůr. Naplánujeme postup po dnech a&nbsp;dům předáme prázdný a&nbsp;zametený. Co se dá použít, dostane druhou šanci.</p>
+      <div class="btn-row">
+        <a class="btn" href="#cena-z-fotek">Chci cenu z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a>
+        <a class="link-arrow" href="#prohlidka">Velký dům? Přijedeme</a>
+      </div>
+    </div>
+    <div class="card card--violet reveal" id="prohlidka">
+      <span class="card__tag" style="align-self:flex-start">Když fotky nestačí</span>
+      <h2 style="font-size:var(--t-xl)">Krátká prohlídka zdarma, nebo videohovor</h2>
+      <p>U&nbsp;většího domu chceme vidět víc než pár fotek. V&nbsp;okolí Dvora Králové se přijedeme krátce podívat, jinde projdeme dům spolu přes videohovor z&nbsp;mobilu.</p>
+      <ul class="checks">
+        <li>Bez závazku, zabere to chvíli</li>
+        <li>Písemnou cenu pošleme do 24 hodin po prohlídce</li>
+        <li>Rovnou s&nbsp;plánem: kolik dní a&nbsp;v&nbsp;jakém pořadí</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="kde-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Všechny prostory domu</p>
+      <h2 id="kde-h">Nekončíme <span class="hl">u&nbsp;obýváku.</span></h2>
+      <p class="lead">Dům znamená i&nbsp;místa, kam se roky nechodilo. Vyklidíme je všechna v&nbsp;jedné zakázce, za jednu cenu.</p>
+    </div>
+    <div class="bento">
+      <div class="tile tile--air xa-c5 reveal">
+        <span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 23L15 6l12 17z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 23v-5h8v5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></span>
+        <span class="tile__k">Nahoře</span>
+        <h3>Půda</h3>
+        <p>Úzké schody nebo žebřík nevadí. Snášíme opatrně, ať zůstanou celé zdi i&nbsp;zábradlí.</p>
+      </div>
+      <div class="tile tile--ink xa-big xa-c7 xa-r2 reveal reveal-d1">
+        <span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 14L15 4l12 10M6 12v14h18V12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><rect x="11" y="15" width="8" height="6" rx="1.5" fill="currentColor"/></svg></span>
+        <span class="tile__k">Uvnitř · pokoj po pokoji</span>
+        <h3>Obytné místnosti</h3>
+        <p>Nábytek, kuchyně, spotřebiče, obsah skříní a&nbsp;šuplíků. Pokoj po pokoji.</p>
+        <span class="tile__frame" aria-hidden="true"></span><span class="tile__box" aria-hidden="true"></span>
+      </div>
+      <div class="tile xa-c5 reveal">
+        <span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 7h6v5h5v5h5v5h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M4 12v14h22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span>
+        <span class="tile__k">Dole</span>
+        <h3>Sklep</h3>
+        <p>Police, zavařeniny, staré topení a&nbsp;desítky let uložených věcí. Vyneseme a&nbsp;zameteme.</p>
+      </div>
+      <div class="tile xa-c4 reveal">
+        <span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 12l24-6M6 11v15h18V7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 26v-9h6v9" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></span>
+        <span class="tile__k">Vedle domu</span>
+        <h3>Kůlna a&nbsp;dílna</h3>
+        <p>Nářadí, dřevo, staré kolo, plechy. Kovy jdou do výkupu a&nbsp;o&nbsp;to snížíme cenu.</p>
+      </div>
+      <div class="tile xa-c4 reveal reveal-d1">
+        <span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 26V11l11-6 11 6v15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 26V15h12v11M9 19h12M9 23h12" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></span>
+        <span class="tile__k">Vedle domu</span>
+        <h3>Garáž</h3>
+        <p>Regály, díly, staré spotřebiče. Barvy a&nbsp;oleje neodvážíme, ale poradíme, kdo je odebere.</p>
+      </div>
+      <div class="tile tile--violet xa-c4 xa-m6 reveal reveal-d2">
+        <span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6 26V10l2-3 2 3v16M14 26V10l2-3 2 3v16M22 26V10l2-3 2 3v16M4 15h24M4 21h24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
+        <span class="tile__k">Venku</span>
+        <h3>Dvůr a&nbsp;zahrada</h3>
+        <p>Věci odložené venku: starý zahradní nábytek, prkna, sudy, květináče. Dvůr předáme volný.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--wash" aria-labelledby="plan-h">
+  <div class="wrap">
+    <div class="split split--top" style="margin-bottom:clamp(32px,5vw,64px)">
+      <div class="stack">
+        <p class="eyebrow">Větší dům, víc dní</p>
+        <h2 id="plan-h" style="font-size:var(--t-3xl);line-height:.95">Plán po dnech. <span class="hl">Žádný chaos.</span></h2>
+      </div>
+      <p class="lead">Celý dům obvykle nezvládneme za jeden den, a&nbsp;to je v&nbsp;pořádku. Rozvrh dostanete písemně spolu s&nbsp;cenou a&nbsp;celé vyklizení se vejde do termínu, který potvrdíme.</p>
+    </div>
+    <ol class="steps">
+      <li class="step step--key reveal"><h3>Prohlídka nebo fotky</h3><p>Fotky z&nbsp;každé místnosti, nebo krátká prohlídka zdarma či videohovor.</p></li>
+      <li class="step reveal reveal-d1"><h3>Cena a&nbsp;rozvrh</h3><p>Do 24 hodin písemná cena, počet dní a&nbsp;pořadí prostor.</p></li>
+      <li class="step reveal reveal-d2"><h3>Vyklízíme po částech</h3><p>Prostor po prostoru. Průběžně posíláme fotky, ať víte, co je hotové.</p></li>
+      <li class="step reveal reveal-d3"><h3>Předání domu</h3><p>Zameteno, fotky před/po, vážní lístky. Klíče předáme, kam potřebujete.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--ink on-ink" aria-labelledby="kam-h" style="isolation:isolate;overflow:hidden">
+  <span class="giant giant--top" aria-hidden="true">třídíme</span>
+  <div class="wrap">
+    <div class="split split--top">
+      <div class="stack">
+        <p class="eyebrow">Třídíme, ne vysypáváme</p>
+        <h2 id="kam-h">Každá věc má <span class="hl">svou cestu.</span></h2>
+        <p class="lead">V&nbsp;domě se za léta nastřádá hodně dobrých věcí. Nejdřív třídíme, teprve potom vezeme. Doložíme, kam co skončilo.</p>
+      </div>
+      <div class="callout" style="background:var(--ink-2);border:1.5px solid var(--ink-line)">
+        <h3 style="font-size:1.25rem">Rodinné věci odložíme stranou</h3>
+        <p style="margin-top:12px">Fotografie, dokumenty, dopisy, šperky a&nbsp;cokoli, co vypadá osobně nebo cenně, nevyhodíme. Odložíme to stranou a&nbsp;předáme Vám.</p>
+      </div>
+    </div>
+    <div class="trail" style="margin-top:64px">
+      <div class="trail__item reveal"><p class="trail__pct">Darujeme</p><p>Z&nbsp;domu bývá hodně dobrých věcí: nábytek, nádobí, nářadí, knihy. Předáme je dál, a&nbsp;co má hodnotu, vykoupíme a&nbsp;o&nbsp;to snížíme cenu.</p></div>
+      <div class="trail__item reveal reveal-d1"><p class="trail__pct">Recyklujeme</p><p>Plechy, staré topení, kola a&nbsp;spotřebiče ze sklepa i&nbsp;kůlny jdou do výkupu a&nbsp;k&nbsp;recyklaci.</p></div>
+      <div class="trail__item reveal reveal-d2" style="border-top-color:var(--air)"><p class="trail__pct">Odvezeme</p><p>Zbytek z&nbsp;půdy, sklepa i&nbsp;dvora odvezeme na skládku. Vážní lístky dostanete k&nbsp;vyúčtování.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ba-h">
+  <div class="wrap split split--rev">
+    <div class="stack">
+      <p class="eyebrow">Před a&nbsp;po</p>
+      <h2 id="ba-h" style="font-size:var(--t-2xl)">Stejná místnost. <span class="hl">Stejný úhel.</span></h2>
+      <p class="lead">Každou místnost vyfotíme před začátkem a&nbsp;po předání ze stejného místa. Hodí se pro prodej, pro dědice i&nbsp;pro Vás.</p>
+      <ul class="promises" aria-label="Naše sliby">
+        <li>Cena z&nbsp;fotek do 24 hodin</li>
+        <li>Doložíme, kam věci skončily</li>
+      </ul>
+    </div>
+    <div>
+      <div class="ba" role="group" aria-label="Před a po: stejná místnost ze stejného místa">
+        <div class="ba__side ba__after">
+          <div class="ba__room"></div>
+          <div class="ba__ph">Foto po<br>stejný úhel</div>
+        </div>
+        <div class="ba__side ba__before">
+          <div class="ba__room"></div>
+          <div class="ba__boxes" aria-hidden="true"><i style="width:18%;height:76%"></i><i style="width:24%;height:52%"></i><i style="width:14%;height:88%"></i><i style="width:20%;height:46%"></i><i style="width:12%;height:62%"></i></div>
+          <div class="ba__ph">Foto před</div>
+        </div>
+        <span class="ba__label ba__label--before">Před</span>
+        <span class="ba__label ba__label--after">Po</span>
+        <input type="range" min="0" max="100" value="56" aria-label="Posunout předěl mezi před a po">
+        <div class="ba__handle" aria-hidden="true"><span class="ba__knob">↔</span></div>
+      </div>
+      <div class="ba__caption"><span>Posuňte předěl a&nbsp;uvidíte rozdíl.</span><span class="todo-tag">foto z&nbsp;první zakázky</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="faq-h">
+  <div class="wrap ssplit">
+    <div class="ssplit__side stack">
+      <p class="eyebrow">Otázky k&nbsp;domům</p>
+      <h2 id="faq-h">Než začneme <span class="hl">plánovat</span></h2>
+      <p class="lead">Délka, prohlídka, rodinné věci, dvůr. Na tohle se u&nbsp;domů ptáte nejčastěji.</p>
+      <a class="link-arrow" href="/pred-prodejem/">Vyklizení před prodejem</a>
+    </div>
+    <div class="faq">
+      <details><summary>Jak dlouho vyklizení domu trvá?</summary><div class="faq__a"><p>Podle velikosti a&nbsp;toho, kolik je ve sklepě, na půdě a&nbsp;v&nbsp;kůlně. Obvykle je to práce na více dní. Přesný rozvrh pošleme s&nbsp;cenou a&nbsp;celé vyklizení stihneme do potvrzeného termínu, zpravidla do 7 dní.</p></div></details>
+      <details><summary>Stačí fotky, nebo se musíte přijet podívat?</summary><div class="faq__a"><p>U&nbsp;menšího domu často stačí fotky z&nbsp;každé místnosti, půdy, sklepa a&nbsp;dvora. U&nbsp;většího domu se v&nbsp;okolí Dvora Králové krátce přijedeme podívat zdarma, jinde projdeme dům přes videohovor.</p></div></details>
+      <details><summary>Co když v&nbsp;domě najdete dokumenty nebo cennosti?</summary><div class="faq__a"><p>Odložíme je stranou a&nbsp;předáme Vám. Nic osobního nevyhodíme bez dohody.</p></div></details>
+      <details><summary>Musí být někdo z&nbsp;nás celou dobu na místě?</summary><div class="faq__a"><p>Nemusí. Stačí předat klíče a&nbsp;říct, co si necháváte. Průběžně pošleme fotky, co je hotové.</p></div></details>
+      <details><summary>Vyklidíte i&nbsp;dvůr a&nbsp;věci venku?</summary><div class="faq__a"><p>Ano, dvůr, kůlnu i&nbsp;věci odložené na zahradě. Napište nám, co tam je, a&nbsp;přidejte fotky. Nebezpečný odpad (barvy, oleje, chemikálie, eternit) neodvážíme – zprostředkujeme oprávněnou firmu.</p></div></details>
+      <details><summary>Prodáváme dům. Zvládnete to do termínu prohlídek?</summary><div class="faq__a"><p>Termín potvrdíme spolu s&nbsp;cenou, aby sedl na Váš plán. Po vyklizení dostanete fotky před/po, které se hodí i&nbsp;makléři.</p><p><a class="link-arrow" href="/pred-prodejem/">Vyklizení před prodejem</a></p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="section section--wash" id="cena-z-fotek" aria-labelledby="form-h">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Cena z&nbsp;fotek do 24 hodin</p>
+      <h2 id="form-h">Pošlete fotky domu. <span class="hl">Ozveme se do zítřka.</span></h2>
+      <p class="lead">Do 24 hodin pošleme písemnou cenu a&nbsp;rozvrh, nebo navrhneme krátkou prohlídku zdarma, když z&nbsp;fotek nebude vše jasné.</p>
+      <ul class="checks" style="margin-top:32px">
+        <li>Fotky každé místnosti z&nbsp;rohu</li>
+        <li>Půda, sklep, kůlna, garáž a&nbsp;dvůr</li>
+        <li>Přístup: příjezd k&nbsp;domu, schody na půdu</li>
+      </ul>
+    </div>
+    <div class="form-card"><QuoteForm id="dum" typ="dum" /></div>
+  </div>
+</section>
+</Base>

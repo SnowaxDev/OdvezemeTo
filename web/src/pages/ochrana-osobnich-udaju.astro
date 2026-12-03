@@ -1,0 +1,112 @@
+---
+// Převedeno z prototypu src/pages/ochrana-osobnich-udaju.html
+import { withSite } from "../data/site";
+import Base from "../layouts/Base.astro";
+import Ph from "../components/ui/Ph.astro";
+const schema = withSite({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Úvod", "item": "https://odvezemeto.cz/"}, {"@type": "ListItem", "position": 2, "name": "Ochrana osobních údajů", "item": "https://odvezemeto.cz/ochrana-osobnich-udaju/"}]});
+---
+<Base title="Ochrana osobních údajů | OdvezemeTo.cz" desc="Jak zacházíme s fotkami a údaji z formuláře cena z fotek do 24 hodin: co zpracováváme, proč, jak dlouho a jaká máte práva. Vyklízení Dvůr Králové." page="legal" schema={schema}>
+<section class="page-hero">
+  <span class="giant giant--bottom" aria-hidden="true">údaje</span>
+  <div class="wrap">
+    <ol class="crumbs" aria-label="Drobečková navigace">
+      <li><a href="/">Úvod</a></li>
+      <li aria-current="page">Ochrana osobních údajů</li>
+    </ol>
+    <p class="eyebrow">Právní informace</p>
+    <h1 style="margin-top:20px">Ochrana osobních <span class="hl">údajů</span></h1>
+    <p class="lead">Fotky a&nbsp;údaje, které nám pošlete kvůli ceně z&nbsp;fotek do 24 hodin, používáme k&nbsp;přípravě nabídky a&nbsp;k&nbsp;vyřízení zakázky. Nic jiného s&nbsp;nimi neděláme a&nbsp;nikomu je neprodáváme.</p>
+  </div>
+</section>
+
+<section class="section section--white" aria-label="Zásady zpracování osobních údajů">
+  <div class="wrap ssplit xc-ssplit-toc">
+    <div class="ssplit__side stack">
+      <p class="eyebrow">Obsah</p>
+      <nav aria-label="Obsah zásad">
+        <ol class="xc-toc xc-toc--sm">
+          <li><a href="#zasady-1">Kdo Vaše údaje zpracovává</a></li>
+          <li><a href="#zasady-2">Jaké údaje zpracováváme</a></li>
+          <li><a href="#zasady-3">Proč údaje zpracováváme</a></li>
+          <li><a href="#zasady-4">Jak dlouho údaje uchováváme</a></li>
+          <li><a href="#zasady-5">Komu údaje předáváme</a></li>
+          <li><a href="#zasady-6">Vaše práva</a></li>
+          <li><a href="#zasady-7">Cookies a&nbsp;technické údaje</a></li>
+          <li><a href="#zasady-8">Platnost</a></li>
+        </ol>
+      </nav>
+    </div>
+    <div>
+    <div class="callout callout--soft" style="margin-bottom:48px;max-width:70ch">
+      <div class="stack-sm" style="position:relative">
+        <p><span class="todo-tag">návrh k&nbsp;doplnění</span></p>
+        <h2 style="font-size:var(--t-xl)">Pracovní verze, kterou doplní provozovatel</h2>
+        <p>Tento text je šablona. Před spuštěním webu je potřeba doplnit údaje označené [doplnit] a&nbsp;nechat celé znění zkontrolovat. Do té doby nejde o&nbsp;závazné znění zásad.</p>
+      </div>
+    </div>
+
+    <div class="prose">
+      <h2 id="zasady-1" style="margin-top:0">1. Kdo Vaše údaje zpracovává</h2>
+      <p>Správcem osobních údajů je <Ph k="spravce" />, IČO <Ph k="ico" />, se sídlem <Ph k="sidlo" />, provozovatel webu OdvezemeTo.cz (dále jen „my“).</p>
+      <p>Kontakt pro otázky k&nbsp;osobním údajům: <Ph k="email" />, telefon <Ph k="telefon" />.</p>
+
+      <h2 id="zasady-2">2. Jaké údaje zpracováváme</h2>
+      <p>Ve formuláři „cena z&nbsp;fotek“ nebo ve zprávě přes WhatsApp či e-mail nám předáváte:</p>
+      <ul>
+        <li>jméno, abychom Vás mohli oslovit,</li>
+        <li>telefon nebo e-mail, kam pošleme cenu,</li>
+        <li>adresu nebo obec a&nbsp;případně patro, abychom věděli, kam jet,</li>
+        <li>fotky prostoru, ze kterých připravíme cenu,</li>
+        <li>poznámku, pokud ji vyplníte.</li>
+      </ul>
+      <p>Na fotkách mohou být vidět osobní věci. Prosíme, nefoťte lidi, doklady ani dokumenty s&nbsp;citlivými údaji – k&nbsp;naceňování je nepotřebujeme.</p>
+      <p>Pokud si zakázku objednáte, zpracováváme navíc údaje potřebné k&nbsp;jejímu provedení a&nbsp;vyúčtování (například fakturační údaje).</p>
+
+      <h2 id="zasady-3">3. Proč údaje zpracováváme</h2>
+      <ul>
+        <li><strong>Příprava nabídky</strong> – z&nbsp;fotek a&nbsp;adresy připravíme cenu a&nbsp;návrh termínu. Jde o&nbsp;kroky před uzavřením smlouvy, o&nbsp;které jste sami požádali.</li>
+        <li><strong>Provedení zakázky</strong> – domluva termínu, vyklizení, předání fotek před/po a&nbsp;vážních lístků.</li>
+        <li><strong>Účetní a&nbsp;daňové povinnosti</strong> – vystavení a&nbsp;archivace dokladů, které nám ukládá zákon.</li>
+      </ul>
+      <p>Údaje nepoužíváme k&nbsp;reklamě ani je neposíláme do newsletterů. <span class="todo-tag">právní základ ověřit</span></p>
+
+      <h2 id="zasady-4">4. Jak dlouho údaje uchováváme</h2>
+      <p>Navrhované lhůty, které provozovatel potvrdí:</p>
+      <ul>
+        <li><strong>Poptávka bez objednávky</strong> – fotky a&nbsp;kontakt smažeme nejpozději do <span class="ph-val" data-todo="lhuta-poptavka">[6 měsíců]</span> od odeslání nabídky.</li>
+        <li><strong>Provedená zakázka</strong> – údaje k&nbsp;zakázce uchováváme po dobu nutnou k&nbsp;jejímu vyřízení a&nbsp;případným reklamacím, účetní doklady po dobu, kterou stanoví účetní a&nbsp;daňové předpisy.</li>
+        <li><strong>Fotky před/po</strong> – uchováváme jako záznam o&nbsp;provedené práci. Na webu nebo sociálních sítích je zveřejníme jen s&nbsp;Vaším výslovným souhlasem a&nbsp;bez údajů, podle kterých by šlo poznat adresu.</li>
+      </ul>
+
+      <h2 id="zasady-5">5. Komu údaje předáváme</h2>
+      <p>Vaše údaje neprodáváme ani je nepředáváme nikomu dalšímu pro jeho vlastní účely. Přístup k&nbsp;nim mohou mít jen služby, které nám pomáhají s&nbsp;provozem, a&nbsp;to jen v&nbsp;nutném rozsahu:</p>
+      <ul>
+        <li>poskytovatel webhostingu a&nbsp;formuláře <span class="ph-val" data-todo="zpracovatele">[doplnit]</span>,</li>
+        <li>poskytovatel e-mailu a&nbsp;komunikačních aplikací (například WhatsApp) <span class="ph-val" data-todo="zpracovatele">[doplnit]</span>,</li>
+        <li>účetní, pokud ji využíváme <span class="ph-val" data-todo="zpracovatele">[doplnit]</span>.</li>
+      </ul>
+
+      <h2 id="zasady-6">6. Vaše práva</h2>
+      <p>Kdykoliv nás můžete požádat:</p>
+      <ul>
+        <li>o&nbsp;informaci, jaké údaje o&nbsp;Vás máme, a&nbsp;o&nbsp;jejich kopii,</li>
+        <li>o&nbsp;opravu nepřesných údajů,</li>
+        <li>o&nbsp;výmaz údajů, pokud už je nepotřebujeme nebo je nesmíme dál zpracovávat,</li>
+        <li>o&nbsp;omezení zpracování,</li>
+        <li>o&nbsp;předání údajů v&nbsp;běžném elektronickém formátu.</li>
+      </ul>
+      <p>Proti zpracování můžete vznést námitku. Pokud jste nám dali souhlas (například se zveřejněním fotek), můžete ho kdykoliv odvolat. Když se Vám nebude zdát, jak s&nbsp;údaji zacházíme, můžete podat stížnost u&nbsp;Úřadu pro ochranu osobních údajů (uoou.gov.cz).</p>
+      <p>Na Vaši žádost odpovíme bez zbytečného odkladu, nejpozději do jednoho měsíce.</p>
+
+      <h2 id="zasady-7">7. Cookies a&nbsp;technické údaje</h2>
+      <p>Web nepoužívá reklamní ani analytické cookies. <span class="todo-tag">ověřit před spuštěním</span> Písma se načítají ze služby Google Fonts, která při tom může zpracovat Vaši IP adresu. <span class="ph-val" data-todo="fonty">[zvážit lokální uložení písem]</span></p>
+
+      <h2 id="zasady-8">8. Platnost</h2>
+      <p>Tyto zásady platí od <span class="ph-val" data-todo="datum">[doplnit datum]</span>. Pokud je změníme, aktuální znění najdete vždy na této stránce.</p>
+
+      <p style="margin-top:48px"><a class="btn" href="/kontakt/#cena-z-fotek">Zpět k&nbsp;ceně z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a></p>
+    </div>
+    </div>
+  </div>
+</section>
+</Base>

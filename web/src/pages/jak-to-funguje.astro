@@ -1,0 +1,192 @@
+---
+// Převedeno z prototypu src/pages/jak-to-funguje.html
+import { withSite } from "../data/site";
+import Base from "../layouts/Base.astro";
+import QuoteForm from "../components/form/QuoteForm.astro";
+const schema = withSite({"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Úvod", "item": "https://odvezemeto.cz/"}, {"@type": "ListItem", "position": 2, "name": "Jak funguje vyklízení s cenou z fotek", "item": "https://odvezemeto.cz/jak-to-funguje/"}]}, {"@type": "HowTo", "name": "Jak funguje vyklízení s cenou z fotek", "step": [{"@type": "HowToStep", "position": 1, "name": "Pošlete fotky", "text": "Přes formulář, WhatsApp nebo e-mail. Pár fotek z mobilu a adresa."}, {"@type": "HowToStep", "position": 2, "name": "Písemná cena do 24 hodin", "text": "Jedna částka, co v ní je, a návrh termínu."}, {"@type": "HowToStep", "position": 3, "name": "Vyklidíme do 7 dní", "text": "Vynosíme, třídíme, odvážíme. Když to hoří, express do 48 hodin."}, {"@type": "HowToStep", "position": 4, "name": "Předáme a doložíme", "text": "Zameteno, fotky před/po a vážní lístky, kam věci skončily."}]}]});
+---
+<Base title="Jak funguje vyklízení s cenou z fotek | OdvezemeTo.cz" desc="Jak u nás vyklízení probíhá: jak nafotit prostor, co obsahuje písemná nabídka, kam věci skončí. Cena z fotek do 24 hodin, hotovo do 7 dní, express do 48 h." page="jak" schema={schema}>
+<section class="page-hero">
+  <span class="giant giant--bottom" aria-hidden="true">postup</span>
+  <div class="wrap">
+    <ol class="crumbs" aria-label="Drobečková navigace"><li><a href="/">Úvod</a></li><li aria-current="page">Jak to funguje</li></ol>
+    <p class="eyebrow">Jak to funguje</p>
+    <h1 style="margin-top:20px;max-width:16ch">Od fotek k&nbsp;<span class="hl">prázdnému prostoru.</span></h1>
+    <p class="lead">Vyklízení nemusí být černá skříňka. Tady je celý postup krok za krokem: co od Vás potřebujeme, co dostanete písemně a&nbsp;co se stane s&nbsp;každou věcí.</p>
+    <div class="btn-row">
+      <a class="btn" href="#cena-z-fotek">Chci cenu z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+    <nav aria-label="Obsah stránky" style="margin-top:40px">
+      <ul class="btn-row" style="list-style:none;padding:0;gap:10px">
+        <li><a class="btn btn--ghost btn--sm" href="#fotky">Jak fotit</a></li>
+        <li><a class="btn btn--ghost btn--sm" href="#nabidka">Co je v&nbsp;nabídce</a></li>
+        <li><a class="btn btn--ghost btn--sm" href="#poctivost">Cena platí</a></li>
+        <li><a class="btn btn--ghost btn--sm" href="#kam">Kam věci skončí</a></li>
+        <li><a class="btn btn--ghost btn--sm" href="#neodvazime">Co neodvážíme</a></li>
+      </ul>
+    </nav>
+  </div>
+</section>
+
+<section class="hsteps" data-hscroll aria-labelledby="kroky-h">
+  <div class="hsteps__sticky">
+    <div class="wrap hsteps__head">
+      <div class="head" style="margin-bottom:0">
+        <p class="eyebrow">Postup v&nbsp;kostce</p>
+        <h2 id="kroky-h">Čtyři kroky. <span class="hl">Cenu znáte předem.</span></h2>
+      </div>
+    </div>
+    <ol class="hsteps__track" style="list-style:none;margin:0">
+      <li class="hpanel"><h3>Pošlete fotky</h3><p>Přes formulář, WhatsApp nebo e-mail. Pár fotek z&nbsp;mobilu a&nbsp;adresa.</p><p><a class="link-arrow" href="#fotky">Jak fotit</a></p></li>
+      <li class="hpanel hpanel--ink"><h3>Písemná cena do 24 hodin</h3><p>Jedna částka, co v&nbsp;ní je, a&nbsp;návrh termínu.</p></li>
+      <li class="hpanel"><h3>Vyklidíme do 7 dní</h3><p>Vynosíme, třídíme, odvážíme. Když to hoří, express do 48 hodin.</p><p><a class="link-arrow" href="#kam">Kam věci skončí</a></p></li>
+      <li class="hpanel hpanel--ink"><h3>Předáme a&nbsp;doložíme</h3><p>Zameteno, fotky před/po a&nbsp;vážní lístky, kam věci skončily.</p></li>
+    </ol>
+    <div class="hsteps__rail" aria-hidden="true"><i></i><b></b></div>
+  </div>
+</section>
+
+<section class="section section--wash" id="fotky" aria-labelledby="fotky-h">
+  <div class="wrap ssplit">
+    <div class="ssplit__side stack">
+      <p class="eyebrow">Krok 1 · Fotky</p>
+      <h2 id="fotky-h">Dobré fotky = <span class="hl">přesná cena.</span></h2>
+      <p class="lead">Čím líp na fotkách uvidíme objem a&nbsp;cestu ven, tím přesnější cenu pošleme. Stačí mobil a&nbsp;pět minut.</p>
+      <div class="card card--flat" style="margin-top:32px">
+        <h3 style="font-size:1.25rem">Nevíte si rady?</h3>
+        <p>Pošlete, co máte. Když nám něco bude chybět, napíšeme, kterou fotku ještě potřebujeme. U&nbsp;velkého domu se můžeme domluvit na videohovoru.</p>
+      </div>
+    </div>
+    <div class="stack-lg">
+      <div class="card card--violet">
+        <span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="9" width="24" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="15" cy="17" r="4.5" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 9l2-4h6l2 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/></svg></span>
+        <h3>Co nafotit</h3>
+        <ul class="checks">
+          <li><strong>Celý prostor z&nbsp;rohu.</strong> Každou místnost z&nbsp;rohu proti dveřím, ať je vidět i&nbsp;podlaha.</li>
+          <li><strong>Otevřené skříně.</strong> Obsah skříní, linky a&nbsp;šuplíků dělá velkou část objemu.</li>
+          <li><strong>Sklep, půda, garáž.</strong> Všechno, co k&nbsp;zakázce patří, i&nbsp;když je to „jen pár krabic“.</li>
+          <li><strong>Přístup.</strong> Chodba, schodiště, vchod, kde může zastavit auto.</li>
+          <li><strong>Patro a&nbsp;výtah.</strong> To se fotit nedá – napište to do formuláře.</li>
+        </ul>
+      </div>
+      <div class="grid-2" style="gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">
+        <div class="card card--flat">
+          <h3 style="font-size:1.25rem">Před focením nemusíte</h3>
+          <ul class="checks checks--no">
+            <li>Uklízet ani nic třídit</li>
+            <li>Mít profesionální foťák</li>
+            <li>Odhadovat kubíky</li>
+          </ul>
+        </div>
+        <div class="card card--flat">
+          <h3 style="font-size:1.25rem">Hodí se napsat</h3>
+          <ul class="checks">
+            <li>Co si chcete nechat</li>
+            <li>Do kdy má být hotovo</li>
+            <li>Jak se dostaneme dovnitř (klíče, správce)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" id="nabidka" aria-labelledby="nab-h">
+  <div class="wrap">
+    <div class="split split--top" style="margin-bottom:clamp(32px,5vw,64px)">
+      <div class="stack">
+        <p class="eyebrow">Krok 2 · Písemná nabídka</p>
+        <h2 id="nab-h" style="font-size:var(--t-3xl);line-height:.95">Co v&nbsp;nabídce <span class="hl">najdete.</span></h2>
+      </div>
+      <p class="lead">Do 24 hodin od fotek. Vždy písemně, abyste ji mohli v&nbsp;klidu probrat s&nbsp;rodinou, makléřem nebo správcem.</p>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="incl">
+      <thead><tr><th scope="col">Část nabídky</th><th scope="col">Co tam bude</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Cena</th><td>Jedna celková částka za celou zakázku. Ne „od“, ne za kubík.</td></tr>
+        <tr><th scope="row">Co je v&nbsp;ceně</th><td>Vynesení, třídění, odvoz, poplatky za skládku, zametení, fotky před/po.</td></tr>
+        <tr><th scope="row">Z&nbsp;čeho vycházíme</th><td>Co jsme viděli na fotkách: objem, patro, výtah, přístup. Podle toho poznáte, kdy cena platí.</td></tr>
+        <tr><th scope="row">Výkup</th><td>Pokud máte věci, které můžeme vykoupit, rovnou o&nbsp;ně cenu snížíme.</td></tr>
+        <tr><th scope="row">Termín</th><td>Návrh termínu do 7 dní a&nbsp;odhad, jak dlouho práce zabere. Na přání express do 48 hodin.</td></tr>
+        <tr><th scope="row">Platba</th><td>Kdy a&nbsp;jak se platí, najdete přímo v&nbsp;nabídce. <span class="todo-tag">platební podmínky doplní majitel</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="opening" id="poctivost" aria-labelledby="poc-h">
+  <div class="opening__inner section section--ink on-ink" style="position:relative;isolation:isolate;overflow:hidden">
+    <span class="giant giant--top" aria-hidden="true">férově</span>
+    <div class="wrap split split--top">
+      <div class="stack">
+        <p class="eyebrow">Pravidlo poctivosti</p>
+        <h2 id="poc-h">Cena platí, když <span class="hl">fotky odpovídají.</span></h2>
+        <p class="lead">To je celé. Když na místě najdeme výrazně víc, než bylo na fotkách, řekneme Vám to před začátkem práce. Nikdy nedoúčtováváme potichu.</p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3>Na místě je víc?</h3>
+          <p>Zastavíme se, ukážeme Vám, co navíc, a&nbsp;řekneme novou cenu. Rozhodnete Vy – dřív, než sáhneme na první věc.</p>
+        </div>
+        <div class="card">
+          <h3>Express do 48 hodin</h3>
+          <p>Když to spěchá – předání bytu, kupec, nový nájemník. Příplatek za express uvidíte předem v&nbsp;nabídce.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="kam" aria-labelledby="kam-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Krok 3 · Třídění</p>
+      <h2 id="kam-h">Kam co <span class="hl">skončí.</span></h2>
+      <p class="lead">Nic nevozíme na jednu hromadu. Každá věc jde tam, kde má ještě smysl, a&nbsp;my Vám doložíme, kam co skončilo.</p>
+    </div>
+    <div class="grid-4">
+      <div class="trail__item reveal"><p class="trail__pct" style="font-size:var(--t-xl)">Darujeme</p><p>Použitelný nábytek, nádobí, oblečení a&nbsp;knihy předáme dál lidem, kterým pomohou.</p></div>
+      <div class="trail__item reveal reveal-d1"><p class="trail__pct" style="font-size:var(--t-xl)">Výkup = sleva</p><p>Co má hodnotu, můžeme vykoupit. O&nbsp;výkup rovnou snížíme cenu zakázky.</p></div>
+      <div class="trail__item reveal reveal-d2" style="border-top-color:var(--violet-deep)"><p class="trail__pct" style="font-size:var(--t-xl)">Recyklace</p><p>Kovy do výkupu, elektro a&nbsp;spotřebiče k&nbsp;recyklaci, papír a&nbsp;plasty do tříděného sběru.</p></div>
+      <div class="trail__item reveal reveal-d3" style="border-top-color:var(--ink)"><p class="trail__pct" style="font-size:var(--t-xl)">Skládka</p><p>Jen to, co už opravdu použít nejde. S&nbsp;vážním lístkem, ať víte, kolik a&nbsp;kam.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" id="neodvazime" aria-labelledby="ne-h">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Co neodvážíme</p>
+      <h2 id="ne-h" style="font-size:var(--t-2xl)">Nebezpečný odpad <span class="hl">zprostředkujeme.</span></h2>
+      <p class="lead">Na tyhle věci je potřeba oprávněná firma. Domluvíme ji za Vás a&nbsp;všechno ostatní odvezeme my.</p>
+    </div>
+    <div class="card card--flat">
+      <ul class="checks checks--no">
+        <li>Azbest a&nbsp;eternit</li>
+        <li>Barvy, ředidla a&nbsp;chemikálie</li>
+        <li>Motorové a&nbsp;jiné oleje</li>
+        <li>Léčiva</li>
+      </ul>
+      <p style="margin-top:8px">Nevíte, jestli něco z&nbsp;toho máte? Vyfoťte to – poradíme.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--wash" id="cena-z-fotek" aria-labelledby="form-h">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Cena z&nbsp;fotek do 24 hodin</p>
+      <h2 id="form-h">Vyzkoušejte to. <span class="hl">Je to bez závazku.</span></h2>
+      <p class="lead">Pošlete fotky a&nbsp;do druhého dne máte písemnou cenu a&nbsp;návrh termínu. Když se Vám nebude hodit, nic se neděje.</p>
+      <ul class="checks" style="margin-top:32px">
+        <li>Jedna písemná cena a&nbsp;co v&nbsp;ní je</li>
+        <li>Termín do 7 dní, express do 48 h</li>
+        <li>Doložíme, kam věci skončily</li>
+      </ul>
+    </div>
+    <div class="form-card"><QuoteForm id="jak" /></div>
+  </div>
+</section>
+</Base>

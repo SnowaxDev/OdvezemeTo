@@ -1,0 +1,5 @@
+---
+interface Props { id: string }
+const { id } = Astro.props;
+---
+<svg viewBox="0 0 120 128" aria-hidden="true" focusable="false"><defs><mask id={`lgm-${id}`}><rect width="120" height="128" fill="#fff"/><rect x="82.5" y="44" width="6" height="20" rx="3" fill="#000"/></mask></defs><path class="ic-frame" d="M78 22H34a14 14 0 0 0-14 14v56a14 14 0 0 0 14 14h44" fill="none" stroke="#1F1530" stroke-width="12" stroke-linecap="round"/><g class="ic-box-g"><rect class="ic-box" x="62" y="42" width="48" height="48" rx="9" fill="#7A3BE0" mask={`url(#lgm-${id})`}/><rect class="ic-box" x="38" y="53" width="17" height="8" rx="4" fill="#7A3BE0"/><rect class="ic-box" x="31" y="70" width="24" height="8" rx="4" fill="#7A3BE0"/></g></svg>

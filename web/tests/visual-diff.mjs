@@ -1,0 +1,74 @@
+// Vizuální srovnání prototypu (../site, python build.py) s Astro buildem (dist).
+// node tests/visual-diff.mjs <outdir> [šířky]   – vypíše % odlišných pixelů na stránku a uloží diff PNG
+import { chromium } from "playwright";
+import sharp from "sharp";
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+
+const out = process.argv[2] || "/tmp/vdiff";
+const widths = (process.argv[3] || "1440,1024,390").split(",").map(Number);
+fs.mkdirSync(out, { recursive: true });
+
+function serve(root, port, clean) {
+  return http.createServer((req, res) => {
+    let p = decodeURIComponent(req.url.split("?")[0]);
+    if (p.endsWith("/")) p += "index.html";
+    let f = path.join(root, p);
+    if (!fs.existsSync(f) && clean) f = path.join(root, p, "index.html");
+    if (!fs.existsSync(f)) { res.statusCode = 404; return res.end(); }
+    const ext = path.extname(f);
+    const types = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".webm": "video/webm" };
+    res.setHeader("content-type", types[ext] || "application/octet-stream");
+    fs.createReadStream(f).pipe(res);
+  }).listen(port);
+}
+const proto = serve(path.resolve("../site"), 4401, false);
+const astro = serve(path.resolve("dist"), 4402, true);
+const pages = fs.readdirSync("../site").filter((f) => f.endsWith(".html")).sort();
+// prototyp dostane stejná lokální písma jako Astro build (jinak se srovnávají fonty, ne layout)
+const cssFile = fs.readdirSync("dist/_astro").find((f) => f.endsWith(".css"));
+const FONTS = (fs.readFileSync(`dist/_astro/${cssFile}`, "utf8").match(/@font-face\{[^}]*\}/g) || [])
+  .join("\n").replace(/url\(\/_astro\//g, "url(http://localhost:4402/_astro/");
+const b = await chromium.launch();
+async function shots(url, w) {
+  const ctx = await b.newContext({ viewport: { width: w, height: 900 }, reducedMotion: "reduce" });
+  const p = await ctx.newPage();
+  await p.goto(url, { waitUntil: "load" });
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForTimeout(500);
+  const H = await p.evaluate(() => document.documentElement.scrollHeight);
+  const bufs = [];
+  for (let y = 0; y < H; y += 900) {
+    await p.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y);
+    await p.waitForTimeout(350);
+    bufs.push(await p.screenshot());
+  }
+  await ctx.close();
+  return { H, bufs };
+}
+let worst = 0;
+for (const w of widths) for (const pg of pages) {
+  const slug = pg.replace(".html", "");
+  const aUrl = slug === "index" ? "/" : slug === "404" ? "/404.html" : `/${slug}/`;
+  const A = await shots(`http://localhost:4401/${pg}`, w), B = await shots(`http://localhost:4402${aUrl}`, w);
+  let n = 0, tot = 0, worstShot = -1, worstN = 0;
+  for (let k = 0; k < Math.min(A.bufs.length, B.bufs.length); k++) {
+    const ra = await sharp(A.bufs[k]).raw().toBuffer(), rb = await sharp(B.bufs[k]).raw().toBuffer();
+    const ch = ra.length / (w * 900);
+    let m = 0;
+    for (let i = 0; i < ra.length; i += ch) if (Math.abs(ra[i] - rb[i]) + Math.abs(ra[i + 1] - rb[i + 1]) + Math.abs(ra[i + 2] - rb[i + 2]) > 30) m++;
+    n += m; tot += w * 900;
+    if (m > worstN) { worstN = m; worstShot = k; }
+  }
+  const pct = (100 * n) / tot;
+  worst = Math.max(worst, pct);
+  if (worstShot >= 0 && worstN / (w * 900) > 0.005) {
+    await sharp(A.bufs[worstShot]).toFile(`${out}/${slug}-${w}-${worstShot}-proto.png`);
+    await sharp(B.bufs[worstShot]).toFile(`${out}/${slug}-${w}-${worstShot}-astro.png`);
+  }
+  const ma = { height: A.H }, mb = { height: B.H };
+  console.log(`${pct > 0.5 ? "DIFF" : "ok  "} ${w} ${pg.padEnd(30)} ${pct.toFixed(3)}%  výška ${ma.height} vs ${mb.height}`);
+}
+await b.close(); proto.close(); astro.close();
+console.log("nejhorší:", worst.toFixed(3) + "%");

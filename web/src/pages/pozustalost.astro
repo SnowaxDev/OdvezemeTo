@@ -1,0 +1,132 @@
+---
+// Převedeno z prototypu src/pages/pozustalost.html
+import { withSite } from "../data/site";
+import Base from "../layouts/Base.astro";
+import QuoteForm from "../components/form/QuoteForm.astro";
+import Stairs from "../components/layout/Stairs.astro";
+const schema = withSite({"@context": "https://schema.org", "@graph": [{"@type": "Service", "name": "Vyklizení bytu po blízkém člověku", "serviceType": "Vyklizení pozůstalosti", "description": "Citlivé vyklizení bytu nebo domu po blízkém člověku. Osobní věci, fotografie a dokumenty uložíme do krabic pro rodinu, nic nevyhodíme bez dohody. Fotodokumentace a předávací protokol. Cena z fotek do 24 hodin.", "provider": {"@type": "LocalBusiness", "name": "OdvezemeTo.cz", "url": "https://odvezemeto.cz/", "address": {"@type": "PostalAddress", "addressLocality": "Dvůr Králové nad Labem", "addressCountry": "CZ"}}, "areaServed": ["Dvůr Králové nad Labem", "Trutnov", "Jaroměř", "Hostinné", "Miletín", "Hořice", "Nová Paka", "Hradec Králové"], "url": "https://odvezemeto.cz/pozustalost/"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Úvod", "item": "https://odvezemeto.cz/"}, {"@type": "ListItem", "position": 2, "name": "Vyklizení po blízkém člověku", "item": "https://odvezemeto.cz/pozustalost/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Co když ještě nevíme, co si chceme nechat?", "acceptedAnswer": {"@type": "Answer", "text": "Nic nevyhodíme bez dohody. Věci, u kterých si nejste jistí, odložíme stranou nebo je nafotíme a zeptáme se Vás."}}, {"@type": "Question", "name": "Můžeme si byt nejdřív projít sami?", "acceptedAnswer": {"@type": "Answer", "text": "Samozřejmě. Klidně si nejdřív odneste, co chcete. Termín vyklizení je na Vás."}}, {"@type": "Question", "name": "Co se stane s nábytkem a dalšími věcmi?", "acceptedAnswer": {"@type": "Answer", "text": "Použitelné věci darujeme dál, kovy a elektro jdou k recyklaci a zbytek odvezeme. Doložíme Vám, kam věci skončily. Pokud je něco ještě dobré, můžeme to i vykoupit a o to bude cena nižší."}}]}]});
+---
+<Base title="Vyklizení bytu po blízkém člověku, Dvůr Králové | OdvezemeTo.cz" desc="Vyklizení bytu po rodičích ve Dvoře Králové a okolí. Nic nevyhodíme bez dohody, osobní věci uložíme pro rodinu. Cena z fotek do 24 hodin, termín je na Vás." page="pozustalost" schema={schema}>
+<section class="page-hero page-hero--light" aria-labelledby="poz-h1">
+  <div class="wrap">
+    <div style="max-width:860px">
+    <ol class="crumbs" aria-label="Drobečková navigace">
+      <li><a href="/">Úvod</a></li>
+      <li aria-current="page">Vyklizení po blízkém člověku</li>
+    </ol>
+    <p class="eyebrow">Byt po rodičích · Dvůr Králové a&nbsp;okolí</p>
+    <h1 id="poz-h1" style="margin-top:24px;font-size:var(--t-3xl);line-height:1.1;font-weight:800">Vyklizení bytu po <span class="hl">blízkém člověku</span></h1>
+    <p class="lead" style="color:var(--ink);margin-top:32px">Je nám líto Vaší ztráty.</p>
+    <p class="lead" style="margin-top:16px">Víme, že to není jen o&nbsp;věcech. Byt maminky nebo dům po rodičích vyklidíme pečlivě a&nbsp;v&nbsp;klidu. Co má pro rodinu cenu, uložíme stranou. Nic nevyhodíme bez dohody.</p>
+    <div class="btn-row">
+      <a class="btn" href="#cena-z-fotek">Poslat fotky, až budete chtít <span class="arr" aria-hidden="true">→</span></a>
+      <a class="link-arrow" href="#jak-h" style="color:var(--violet-deep)">Jak postupujeme</a>
+    </div>
+    </div>
+  </div>
+</section>
+
+<Stairs cls="" />
+<section class="section section--white" aria-labelledby="veci-h">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Věci, které mají cenu</p>
+      <h2 id="veci-h" style="font-size:var(--t-2xl)">Nic nevyhodíme bez dohody</h2>
+    </div>
+    <div class="stack">
+      <p>Při vyklízení procházíme skříně, šuplíky i&nbsp;krabice jednu po druhé. Co by mohlo být pro rodinu důležité, odložíme stranou a&nbsp;uložíme do krabic, které Vám předáme.</p>
+      <ul class="checks">
+        <li>Osobní věci a&nbsp;památky</li>
+        <li>Fotografie, alba a&nbsp;dopisy</li>
+        <li>Dokumenty, smlouvy a&nbsp;vkladní knížky</li>
+        <li>Šperky, hotovost a&nbsp;jiné cennosti</li>
+      </ul>
+      <p>Když si u&nbsp;něčeho nebudeme jistí, nafotíme to a&nbsp;zeptáme se Vás. O&nbsp;každé místnosti pořídíme fotodokumentaci a&nbsp;při předání dostanete předávací protokol.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="pritomnost-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Na dálku</p>
+      <h2 id="pritomnost-h" style="font-size:var(--t-2xl)">U&nbsp;vyklízení nemusíte být</h2>
+      <p class="lead">Pro mnoho rodin je návrat do bytu těžký, nebo bydlí daleko. Stačí nám předat klíče a&nbsp;zbytek domluvíme po telefonu.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card card--flat" style="background:var(--white)">
+        <h3>Průběžné fotky</h3>
+        <p>Během práce Vám posíláme fotky, ať víte, jak to v&nbsp;bytě vypadá a&nbsp;co jsme odložili pro rodinu.</p>
+      </div>
+      <div class="card card--flat" style="background:var(--white)">
+        <h3>Klíče, kam potřebujete</h3>
+        <p>Po skončení klíče předáme Vám, sousedovi, správci domu nebo makléři. Podle toho, jak se domluvíme.</p>
+      </div>
+      <div class="card card--flat" style="background:var(--white)">
+        <h3>Krabice pro rodinu</h3>
+        <p>Uložené věci Vám předáme osobně, nebo je necháme na místě, které určíte.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<Stairs cls="" />
+<section class="section section--white" aria-labelledby="jak-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Jak postupujeme</p>
+      <h2 id="jak-h" style="font-size:var(--t-2xl)">V&nbsp;klidu a&nbsp;podle Vás</h2>
+    </div>
+    <ol class="steps">
+      <li class="step"><h3>Ozvete se, až budete chtít</h3><p>Nespěcháme. Pošlete pár fotek bytu a&nbsp;adresu, nebo nám jen napište, ať se ozveme.</p></li>
+      <li class="step"><h3>Do 24 hodin pošleme cenu</h3><p>Písemně a&nbsp;s&nbsp;tím, co obsahuje. Termín vyklizení pak vybíráte Vy.</p></li>
+      <li class="step"><h3>Byt projdeme a&nbsp;vyklidíme</h3><p>Věci pro rodinu uložíme stranou, použitelné darujeme, zbytek odvezeme a&nbsp;doložíme, kam skončil.</p></li>
+      <li class="step"><h3>Předáme prázdný a&nbsp;zametený byt</h3><p>S&nbsp;fotodokumentací, předávacím protokolem a&nbsp;krabicemi pro rodinu.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--tight" aria-labelledby="dedici-h">
+  <div class="wrap">
+    <div class="callout callout--soft">
+      <div class="split split--top">
+        <div class="stack">
+          <p class="eyebrow">Jedna otázka předem</p>
+          <h2 id="dedici-h" style="font-size:var(--t-xl)">Je vyklizení domluvené v&nbsp;rodině?</h2>
+        </div>
+        <p>Než začneme, zeptáme se, jestli je vyklizení domluvené se všemi dědici. Obvykle se byt vyklízí až po skončení dědického řízení, dřív jen tehdy, když s&nbsp;tím souhlasí všichni. Za Vás to neřešíme a&nbsp;právní radu nedáváme. Jen chceme, aby bylo všechno v&nbsp;pořádku pro celou rodinu.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="faq-h" style="padding-top:0">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Na co se rodiny ptají</p>
+      <h2 id="faq-h" style="font-size:var(--t-2xl)">Časté otázky</h2>
+    </div>
+    <div class="faq">
+      <details><summary>Co když ještě nevíme, co si chceme nechat?</summary><div class="faq__a"><p>Nic nevyhodíme bez dohody. Věci, u&nbsp;kterých si nejste jistí, odložíme stranou nebo je nafotíme a&nbsp;zeptáme se Vás.</p></div></details>
+      <details><summary>Můžeme si byt nejdřív projít sami?</summary><div class="faq__a"><p>Samozřejmě. Klidně si nejdřív odneste, co chcete. Termín vyklizení je na Vás.</p></div></details>
+      <details><summary>Co se stane s&nbsp;nábytkem a&nbsp;dalšími věcmi?</summary><div class="faq__a"><p>Použitelné věci darujeme dál, kovy a&nbsp;elektro jdou k&nbsp;recyklaci a&nbsp;zbytek odvezeme. Doložíme Vám, kam věci skončily. Pokud je něco ještě dobré, můžeme to i&nbsp;vykoupit a&nbsp;o&nbsp;to bude cena nižší.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" id="cena-z-fotek" aria-labelledby="form-h">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Cena z&nbsp;fotek do 24 hodin</p>
+      <h2 id="form-h" style="font-size:var(--t-2xl)">Až budete chtít, pošlete pár fotek.</h2>
+      <p class="lead">Do 24 hodin Vám pošleme písemnou cenu. Termín je pak na Vás. Když se Vám fotky fotit nechce, napište jen adresu a&nbsp;ozveme se.</p>
+      <ul class="checks" style="margin-top:32px">
+        <li>Bez prohlídky a&nbsp;bez závazku</li>
+        <li>Nic nevyhodíme bez dohody</li>
+        <li>U&nbsp;vyklízení nemusíte být</li>
+      </ul>
+    </div>
+    <div class="form-card"><QuoteForm id="poz" typ="pozustalost" /></div>
+  </div>
+</section>
+</Base>

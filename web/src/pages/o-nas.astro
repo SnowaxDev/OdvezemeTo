@@ -1,0 +1,119 @@
+---
+// Převedeno z prototypu src/pages/o-nas.html
+import { withSite } from "../data/site";
+import Base from "../layouts/Base.astro";
+import CtaBand from "../components/layout/CtaBand.astro";
+const schema = withSite({"@context": "https://schema.org", "@graph": [{"@type": "AboutPage", "name": "O nás – OdvezemeTo.cz", "url": "https://odvezemeto.cz/o-nas/", "about": {"@type": "LocalBusiness", "name": "OdvezemeTo.cz", "url": "https://odvezemeto.cz/", "slogan": "Prostor bez starostí – OdvezemeTo!", "description": "Místní služba vyklízení bytů, domů, pozůstalostí, sklepů, půd a garáží ze Dvora Králové nad Labem.", "address": {"@type": "PostalAddress", "addressLocality": "Dvůr Králové nad Labem", "addressCountry": "CZ"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Úvod", "item": "https://odvezemeto.cz/"}, {"@type": "ListItem", "position": 2, "name": "O nás", "item": "https://odvezemeto.cz/o-nas/"}]}]});
+---
+<Base title="O nás – místní tým ze Dvora Králové | OdvezemeTo.cz" desc="Jsme mladý místní tým ze Dvora Králové. Vyklízíme rychle, poctivě a s respektem, bez skrytých cen – cena z fotek do 24 hodin, hotovo do týdne." page="onas" schema={schema}>
+<section class="page-hero xc-hero">
+  <span class="giant giant--bottom" aria-hidden="true">místní</span>
+  <div class="wrap">
+    <ol class="crumbs" aria-label="Drobečková navigace">
+      <li><a href="/">Úvod</a></li>
+      <li aria-current="page">O&nbsp;nás</li>
+    </ol>
+    <p class="eyebrow">O&nbsp;nás</p>
+    <h1 style="margin-top:24px">Mladý tým <br><span class="hl">ze Dvora Králové.</span></h1>
+    <div class="xc-hero__row">
+      <div>
+        <p class="lead" style="margin-top:0">Vyklízíme byty, domy, sklepy a&nbsp;byty po blízkých lidech ve Dvoře Králové a&nbsp;okolí. Rychle, poctivě a&nbsp;s&nbsp;respektem – k&nbsp;věcem, k&nbsp;domu i&nbsp;k&nbsp;lidem. Cenu z&nbsp;fotek víte do 24 hodin, hotovo do týdne.</p>
+        <div class="btn-row">
+          <a class="btn" href="/kontakt/#cena-z-fotek">Chci cenu z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a>
+          <a class="link-arrow" href="/jak-to-funguje/">Jak to probíhá</a>
+        </div>
+      </div>
+      <div>
+        <div class="ba" role="img" aria-label="Místo pro společnou fotku týmu" style="aspect-ratio:16/10">
+          <div class="ba__side ba__after">
+            <div class="ba__room"></div>
+            <div class="ba__ph" style="left:0;right:0;justify-items:center;text-align:center;top:38%">Společná fotka týmu<br>u&nbsp;dodávky, ve Dvoře Králové</div>
+          </div>
+        </div>
+        <div class="ba__caption"><span>Tady budeme my. Žádné fotky z&nbsp;fotobanky.</span><span class="todo-tag">foto týmu</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="proc-h">
+  <div class="wrap">
+    <div class="head" style="max-width:980px">
+      <p class="eyebrow">Proč jsme začali</p>
+      <h2 id="proc-h" style="font-size:clamp(2.25rem,1.4rem + 3.6vw,4.5rem);line-height:.95;letter-spacing:-.04em">Vyklízení bývá <span class="hl">černá skříňka.</span> My ho otevíráme.</h2>
+      <p class="lead">Přímo ve Dvoře Králové skoro nikdo nevyklízí jako hlavní službu. A&nbsp;kde ano, zákazník se cenu často dozví až na místě. Chceme to dělat jinak.</p>
+    </div>
+    <div class="bento">
+      <div class="tile xc-c5 reveal">
+        <span class="tile__k">Jak to často chodí</span>
+        <ul class="checks checks--no" style="margin-top:16px">
+          <li>Ceny skryté za „zavolejte, domluvíme se“</li>
+          <li>Lákavá cena na webu, která se na místě nafoukne</li>
+          <li>Levný odvoz, ale nikdo neřekne, kam věci skončily</li>
+        </ul>
+      </div>
+      <div class="tile tile--ink xc-c7 reveal reveal-d1">
+        <span class="tile__k">Jak to děláme my</span>
+        <ul class="checks" style="margin-top:16px;max-width:44ch">
+          <li>Písemná cena z&nbsp;fotek do 24 hodin, i&nbsp;s&nbsp;tím, co v&nbsp;ní je</li>
+          <li>Hotovo do 7 dní, potvrzený termín platí</li>
+          <li>Doložíme, kam věci skončily – vážní lístky, darované, recyklované</li>
+        </ul>
+        <span class="tile__box" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--wash" aria-labelledby="idea-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Co prodáváme</p>
+      <h2 id="idea-h">Uděláme <span class="hl">místo.</span></h2>
+      <p class="lead">Každá zakázka končí stejně: prázdný, čistý prostor. A&nbsp;prázdný prostor je vždycky začátek něčeho dalšího.</p>
+    </div>
+    <ol class="xc-manifest">
+      <li class="reveal"><span class="xc-manifest__w">Fyzicky.</span><p>Z&nbsp;plného sklepa je volný sklep. Vidět je to na fotkách před a&nbsp;po – stejné místo, stejný úhel.</p></li>
+      <li class="reveal"><span class="xc-manifest__w">Prakticky.</span><p>Místo pro další krok: prodej bytu, nového nájemníka, rekonstrukci, dílnu v&nbsp;garáži.</p></li>
+      <li class="reveal"><span class="xc-manifest__w">Lidsky.</span><p>Úleva. Věc, která visela nad rodinou měsíce, je vyřešená, často za jediný den.</p></li>
+    </ol>
+  </div>
+</section>
+
+<div class="ribbon ribbon--ink" role="marquee" aria-label="Průhlednost, Rychlost, Respekt, Odpovědnost k věcem, Spolehlivost"><div class="ribbon__track"><div class="ribbon__set"><span class="ribbon__item">Průhlednost</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Rychlost</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Respekt</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Odpovědnost k&nbsp;věcem</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Spolehlivost</span><span class="ribbon__sep" aria-hidden="true"></span></div></div></div>
+
+<section class="section" aria-labelledby="hodnoty-h" style="padding-top:clamp(96px,11vw,176px)">
+  <div class="wrap ssplit">
+    <div class="ssplit__side stack">
+      <p class="eyebrow">Na čem stavíme</p>
+      <h2 id="hodnoty-h">Pět věcí, <span class="hl">které platí vždycky.</span></h2>
+      <p class="lead">Nejsme nejlevnější. Chceme být nejrychlejší a&nbsp;nejprůhlednější na severu kraje. Tohle je způsob, jak toho dosáhnout.</p>
+    </div>
+    <ol class="xc-values">
+      <li><h3>Průhlednost</h3><p>Cenu dostanete písemně předem, i&nbsp;s&nbsp;tím, co v&nbsp;ní je a&nbsp;co ne. Když na místě najdeme výrazně víc, řekneme to před začátkem práce.</p></li>
+      <li><h3>Rychlost</h3><p>Cena do 24 hodin, hotovo do 7 dní. Když to hoří, express do 48 hodin.</p></li>
+      <li><h3>Respekt</h3><p>K&nbsp;věcem, k&nbsp;domu i&nbsp;k&nbsp;lidem. U&nbsp;bytu po blízkém člověku obzvlášť – termín je na rodině a&nbsp;nic nevyhodíme bez dohody.</p></li>
+      <li><h3>Odpovědnost k&nbsp;věcem</h3><p>Třídíme, darujeme, recyklujeme. Na skládku jde jen to, co už opravdu použít nejde.</p></li>
+      <li><h3>Spolehlivost</h3><p>Potvrzený termín platí a&nbsp;po nás je zameteno.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--white section--tight" aria-labelledby="rodina-h">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Rodina značek</p>
+      <h2 id="rodina-h" style="font-size:var(--t-2xl)">Jsme čtvrtá značka <span class="hl">jedné rodiny.</span></h2>
+    </div>
+    <div class="stack">
+      <p>Ze Dvora Králové pracujeme pod čtyřmi jmény: SeknuTo.cz se stará o&nbsp;zahrady, Smyjemeto.cz o&nbsp;vysokotlaké čištění venkovních ploch, Svarujemeto.cz svařuje a&nbsp;OdvezemeTo.cz vyklízí. Stejní lidé, stejná spolehlivost.</p>
+      <p style="color:var(--muted)">Když prodáváte dům, můžeme po vyklizení domluvit i&nbsp;posekanou zahradu a&nbsp;umytou dlažbu.</p>
+    </div>
+  </div>
+</section>
+
+<CtaBand>
+  <Fragment slot="h">Pošlete fotky. <span class="hl">Ukážeme, jak to děláme.</span></Fragment>
+  <Fragment slot="p">Pár fotek z&nbsp;mobilu a&nbsp;adresa stačí. Do druhého dne máte písemnou cenu a&nbsp;termín – bez prohlídky a&nbsp;bez závazku.</Fragment>
+</CtaBand>
+</Base>

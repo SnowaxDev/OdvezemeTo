@@ -1,0 +1,17 @@
+---
+/** Závěrečný tmavý CTA pás. Sloty "h" a "p" přepíší výchozí nadpis a odstavec. */
+---
+<section class="section cta-band on-ink" aria-labelledby="cta-h">
+  <svg class="frame-deco" viewBox="0 0 120 128" aria-hidden="true" style="opacity:.08;width:420px;right:-60px"><path d="M78 22H34a14 14 0 0 0-14 14v56a14 14 0 0 0 14 14h44" fill="none" stroke="#C4ADFF" stroke-width="12" stroke-linecap="round"/><rect x="62" y="42" width="48" height="48" rx="9" fill="#C4ADFF"/></svg>
+  <div class="wrap split">
+    <div class="stack">
+      <p class="eyebrow">Cena z&nbsp;fotek do 24 hodin</p>
+      <h2 id="cta-h">{Astro.slots.has("h") ? <slot name="h" /> : <Fragment>Pošlete fotky. <span class="hl">Uděláme místo.</span></Fragment>}</h2>
+      <p class="lead">{Astro.slots.has("p") ? <slot name="p" /> : <Fragment>Pár fotek z&nbsp;mobilu a&nbsp;adresa stačí. Do druhého dne máte písemnou cenu a&nbsp;termín – bez prohlídky a&nbsp;bez závazku.</Fragment>}</p>
+    </div>
+    <div class="btn-row" style="justify-content:flex-start">
+      <a class="btn btn--air" href="/kontakt/#cena-z-fotek">Chci cenu z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a>
+      <a class="link-arrow" href="/jak-to-funguje/">Jak to probíhá</a>
+    </div>
+  </div>
+</section>

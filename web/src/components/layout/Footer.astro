@@ -1,0 +1,57 @@
+---
+import Logo from "./Logo.astro";
+import Ph from "../ui/Ph.astro";
+import { services, situations, main } from "../../data/nav";
+import { site } from "../../data/site";
+const year = new Date().getFullYear();
+const odv = main.filter((l) => l.key !== "kontakt");
+---
+<footer class="site-footer on-ink">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <a class="logo logo--ink" href="/" aria-label="OdvezemeTo.cz – domů">
+          <Logo id="f" />
+          <span><span class="logo__word">Odveze<span>meTo.cz</span></span><span class="logo__tag">VYKLÍZENÍ · ODVOZ · ÚKLID</span></span>
+        </a>
+        <p class="footer__slogan">Prostor bez starostí – <span>OdvezemeTo!</span></p>
+        <p style="margin-top:16px;max-width:36ch">Vyklidíme, roztřídíme, odvezeme a&nbsp;uklidíme. Cenu víte do 24 hodin, hotovo do týdne.</p>
+      </div>
+      <div>
+        <p class="footer__title">Služby</p>
+        <ul class="footer__list">
+          {[...services, ...situations].map((l) => <li><a href={l.href}>{l.footer ?? l.label}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="footer__title">OdvezemeTo</p>
+        <ul class="footer__list">
+          {odv.map((l) => <li><a href={l.href}>{l.footer ?? l.label}</a></li>)}
+          <li><a href="/ochrana-osobnich-udaju/">Ochrana osobních údajů</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer__title">Kontakt</p>
+        <ul class="footer__list">
+          <li><a href="/kontakt/#cena-z-fotek"><strong>Poslat fotky → cena do 24 h</strong></a></li>
+          <li data-todo={site.telefon ? undefined : "telefon"}><Ph k="telefon" /></li>
+          <li data-todo={site.email ? undefined : "email"}><Ph k="email" /></li>
+          <li>Dvůr Králové nad Labem a&nbsp;okolí ~30 km</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__family">
+      Rodina značek ze Dvora Králové: SeknuTo.cz (zahrada) · Smyjemeto.cz (vysokotlaké čištění) · Svarujemeto.cz (svařování) · OdvezemeTo.cz (vyklízení). Stejní lidé, stejná spolehlivost.
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year>{year}</span> OdvezemeTo.cz · {site.ico && site.sidlo
+        ? <span>IČO {site.ico}, {site.sidlo}</span>
+        : <span class="footer__todo" data-todo="ico">IČO a&nbsp;sídlo doplnit</span>}</span>
+      <span>Nebezpečný odpad (azbest, barvy, chemikálie, oleje, léčiva) neodvážíme – zprostředkujeme oprávněnou firmu.</span>
+    </div>
+  </div>
+</footer>
+<div class="mcta" aria-label="Rychlý kontakt">
+  <a class="btn btn--sm" href="/kontakt/#cena-z-fotek">Pošlete fotky – cena do 24 h</a>
+  {site.whatsapp && <a class="btn btn--sm btn--wa" href={`https://wa.me/${site.whatsapp}`}>WhatsApp</a>}
+</div>

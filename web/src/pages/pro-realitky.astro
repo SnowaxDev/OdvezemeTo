@@ -1,0 +1,183 @@
+---
+// Převedeno z prototypu src/pages/pro-realitky.html
+import { withSite } from "../data/site";
+import Base from "../layouts/Base.astro";
+import QuoteForm from "../components/form/QuoteForm.astro";
+const schema = withSite({"@context": "https://schema.org", "@graph": [{"@type": "Service", "name": "Vyklízení nemovitostí pro realitní kanceláře, SVJ a obce", "serviceType": "Vyklízení nemovitostí před prodejem a pronájmem", "description": "Partnerský program: makléř nebo správce doporučí, prodávající nebo vlastník dostane písemnou cenu z fotek do 24 hodin. Vyklizeno do 7 dní, fotky před/po k inzerátu.", "provider": {"@type": "LocalBusiness", "name": "OdvezemeTo.cz", "url": "https://odvezemeto.cz/", "address": {"@type": "PostalAddress", "addressLocality": "Dvůr Králové nad Labem", "addressCountry": "CZ"}}, "areaServed": ["Dvůr Králové nad Labem", "Trutnov", "Jaroměř", "Hostinné", "Miletín", "Hořice", "Nová Paka", "Hradec Králové"], "audience": {"@type": "BusinessAudience", "audienceType": "Realitní kanceláře, správci SVJ, obce"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Úvod", "item": "https://odvezemeto.cz/"}, {"@type": "ListItem", "position": 2, "name": "Pro realitky a správce", "item": "https://odvezemeto.cz/pro-realitky/"}]}]});
+---
+<Base title="Pro realitky a správce SVJ, Dvůr Králové | OdvezemeTo.cz" desc="Partnerský program pro realitky, správce SVJ a obce ve Dvoře Králové. Vyklizeno do 7 dní, foto před/po a cena z fotek do 24 hodin pro prodávajícího." page="realitky" schema={schema}>
+<section class="page-hero">
+  <span class="giant giant--bottom" aria-hidden="true">prodej</span>
+  <div class="wrap split">
+    <div>
+      <ol class="crumbs" aria-label="Drobečková navigace">
+        <li><a href="/">Úvod</a></li>
+        <li aria-current="page">Pro realitky a&nbsp;správce</li>
+      </ol>
+      <p class="eyebrow">Partnerský program · B2B</p>
+      <h1 style="margin-top:20px">Vyklizený byt se <span class="hl">prodá rychleji.</span></h1>
+      <p class="lead">Pro realitní kanceláře, správce SVJ a&nbsp;obce ve Dvoře Králové a&nbsp;okolí. Vy doporučíte, my vyklidíme. Platí prodávající – Vy máte nemovitost připravenou k&nbsp;focení a&nbsp;prohlídkám do 7 dní.</p>
+      <div class="btn-row">
+        <a class="btn" href="#cena-z-fotek">Domluvit spolupráci <span class="arr" aria-hidden="true">→</span></a>
+        <a class="link-arrow" href="#jak-doporucit">Jak doporučit klienta</a>
+      </div>
+      <ul class="promises" aria-label="Co partner dostane">
+        <li>Cena pro prodávajícího do 24 h</li>
+        <li>Vyklizeno do 7 dní</li>
+        <li>Foto před/po k&nbsp;inzerátu</li>
+      </ul>
+    </div>
+    <div>
+      <div class="ba" role="group" aria-label="Před a po: stejný pokoj ze stejného místa, podklad pro inzerát">
+        <div class="ba__side ba__after">
+          <div class="ba__room"></div>
+          <div class="ba__ph">Foto po vyklizení<br>připravené k&nbsp;inzerátu</div>
+        </div>
+        <div class="ba__side ba__before">
+          <div class="ba__room"></div>
+          <div class="ba__boxes" aria-hidden="true"><i style="width:20%;height:62%"></i><i style="width:16%;height:80%"></i><i style="width:24%;height:44%"></i><i style="width:12%;height:70%"></i><i style="width:16%;height:52%"></i></div>
+          <div class="ba__ph">Foto před vyklizením</div>
+        </div>
+        <span class="ba__label ba__label--before">Před</span>
+        <span class="ba__label ba__label--after">Po</span>
+        <input type="range" min="0" max="100" value="56" aria-label="Posunout předěl mezi před a po">
+        <div class="ba__handle" aria-hidden="true"><span class="ba__knob">↔</span></div>
+      </div>
+      <div class="ba__caption"><span>Stejné místo, stejný úhel. Fotky dostanete k&nbsp;inzerátu.</span><span class="todo-tag">foto z&nbsp;první zakázky</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="ribbon" role="marquee" aria-label="Realitní kanceláře, Správci SVJ, Obce, Pohřební služby, Domovy seniorů"><div class="ribbon__track"><div class="ribbon__set"><span class="ribbon__item">Realitní kanceláře</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Správci SVJ</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Obce</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Pohřební služby</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Domovy seniorů</span><span class="ribbon__sep" aria-hidden="true"></span></div></div></div>
+
+<section class="section" aria-labelledby="komu-h" style="padding-top:clamp(96px,11vw,176px)">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Pro koho je program</p>
+      <h2 id="komu-h">Vy jste u&nbsp;nemovitosti první. <span class="hl">My uděláme místo.</span></h2>
+      <p class="lead">Spolupracujeme s&nbsp;těmi, kdo se k&nbsp;vyklízení dostanou dřív než kdokoliv jiný – a&nbsp;potřebují se spolehnout, že to proběhne rychle a&nbsp;slušně.</p>
+    </div>
+    <div class="bento">
+      <div class="tile tile--ink xc-c7 xc-r2 reveal">
+        <span class="tile__k">Nejčastěji</span>
+        <h3 style="font-size:clamp(2rem,1.2rem + 2.4vw,3.25rem)">Realitní kanceláře</h3>
+        <p>Byt nebo dům na prodej plný věcí po předchozích majitelích. Vyklidíme před focením a&nbsp;prohlídkami.</p>
+        <span class="tile__frame" aria-hidden="true"></span><span class="tile__box" aria-hidden="true"></span>
+      </div>
+      <div class="tile tile--air xc-c5 reveal reveal-d1">
+        <span class="tile__k">Rámcová smlouva</span>
+        <h3>Správci SVJ</h3>
+        <p>Sklepy, kočárkárny, půdy a&nbsp;společné prostory. Na opakované zakázky rámcová smlouva.</p>
+      </div>
+      <div class="tile xc-c5 reveal reveal-d2">
+        <span class="tile__k">Fotodokumentace</span>
+        <h3>Obce</h3>
+        <p>Obecní byty po nájemnících, sklady a&nbsp;nebytové prostory. Fotodokumentace stavu před i&nbsp;po.</p>
+      </div>
+      <div class="tile xc-c12 reveal">
+        <span class="tile__k">Doporučitelé</span>
+        <h3>Pohřební služby a&nbsp;domovy seniorů</h3>
+        <p style="max-width:70ch">Jako doporučitelé pro rodiny, které řeší byt po blízkém člověku. Postupujeme citlivě a&nbsp;bez tlaku.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="proc-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Co z&nbsp;toho máte</p>
+      <h2 id="proc-h">Rychlejší prodej. <span class="hl">Méně starostí s&nbsp;klientem.</span></h2>
+      <p class="lead">Plný byt se špatně fotí, špatně prohlíží a&nbsp;prodává déle. Vyklizení je krok, který zdržuje nejčastěji. Ten vezmeme na sebe.</p>
+    </div>
+    <div class="bigfacts">
+      <div class="bigfact"><span class="bigfact__n">24</span><span class="bigfact__u">hodin</span><p><strong>Písemná cena.</strong> Prodávající pošle fotky a&nbsp;do druhého dne má písemnou cenu, co v&nbsp;ní je, a&nbsp;návrh termínu. Bez prohlídky a&nbsp;bez závazku.</p></div>
+      <div class="bigfact"><span class="bigfact__n">7</span><span class="bigfact__u">dní</span><p><strong>Vyklizeno.</strong> Termín potvrdíme spolu s&nbsp;cenou a&nbsp;platí. Nemovitost je brzy připravená k&nbsp;focení a&nbsp;prohlídkám.</p></div>
+      <div class="bigfact"><span class="bigfact__n">48</span><span class="bigfact__u">hodin express</span><p><strong>Když to hoří.</strong> Express vyklizení do 48 hodin. Příplatek za express uvidí prodávající předem v&nbsp;nabídce.</p></div>
+    </div>
+    <div class="grid-2" style="margin-top:56px">
+      <div class="card reveal">
+        <div class="card__top"><span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="8" width="24" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="2.6"/><circle cx="15" cy="16.5" r="4.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M10 8l2-3h6l2 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></svg></span></div>
+        <h3>Foto před/po k&nbsp;inzerátu</h3>
+        <p>Prostor nafotíme před vyklizením i&nbsp;po něm, ze stejného místa. Fotky po vyklizení se hodí do inzerátu i&nbsp;jako podklad pro klienta.</p>
+      </div>
+      <div class="card card--violet reveal reveal-d1">
+        <div class="card__top"><span class="mark"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="10" cy="15" r="6" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16 15h11M23 15v4M27 15v3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span></div>
+        <h3>Klíče bez přítomnosti majitele</h3>
+        <p>Majitel nemusí přijet. Klíče převezmeme od Vás nebo od něj, průběžně posíláme fotky a&nbsp;po skončení klíče vrátíme, kam je potřeba.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="opening" aria-labelledby="plati-h">
+  <div class="opening__inner section section--ink on-ink" style="position:relative;isolation:isolate;overflow:hidden">
+    <span class="giant giant--top" aria-hidden="true">férově</span>
+    <div class="wrap split split--top">
+      <div class="stack">
+        <p class="eyebrow">Kdo platí</p>
+        <h2 id="plati-h">Platí prodávající. <span class="hl">Vy doporučíte.</span></h2>
+        <p class="lead">Pro kancelář je spolupráce bez nákladů. Cenu i&nbsp;fakturu řešíme přímo s&nbsp;prodávajícím nebo vlastníkem – Vy jen předáte kontakt.</p>
+      </div>
+      <div class="card">
+        <h3>Jak to funguje mezi námi</h3>
+        <ul class="checks">
+          <li>Prodávající dostane písemnou cenu přímo od nás</li>
+          <li>Fakturujeme prodávajícímu nebo vlastníkovi, ne kanceláři</li>
+          <li>Cena platí, když fotky odpovídají skutečnosti – změnu řekneme předem, ne na faktuře</li>
+          <li>Doložíme, kam věci skončily: vážní lístky, darované, recyklované</li>
+          <li>Odměnu za doporučení domluvíme individuálně</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hsteps" data-hscroll id="jak-doporucit" aria-labelledby="doporucit-h">
+  <div class="hsteps__sticky">
+    <div class="wrap hsteps__head">
+      <div class="head" style="margin-bottom:0">
+        <p class="eyebrow">Jak doporučit klienta</p>
+        <h2 id="doporucit-h">Od doporučení <span class="hl">k&nbsp;prázdnému bytu</span></h2>
+        <p class="lead">Vám stačí jeden krok. Zbytek domluvíme s&nbsp;klientem sami a&nbsp;dáme Vám vědět, kdy bude vyklizeno.</p>
+      </div>
+    </div>
+    <ol class="hsteps__track" style="list-style:none;margin:0">
+      <li class="hpanel hpanel--ink"><h3>Předáte kontakt</h3><p>Pošlete nám kontakt na prodávajícího, nebo mu dejte odkaz na formulář. Stačí pár fotek z&nbsp;mobilu.</p></li>
+      <li class="hpanel"><h3>Cena do 24 hodin</h3><p>Prodávající dostane písemnou cenu a&nbsp;termín. Vy víte, kdy bude vyklizeno.</p></li>
+      <li class="hpanel"><h3>Vyklidíme do 7 dní</h3><p>Roztřídíme, použitelné darujeme, zbytek odvezeme a&nbsp;zameteme. Klíče řešíme bez majitele.</p></li>
+      <li class="hpanel"><h3>Fotky a&nbsp;klíče zpět</h3><p>Předáme fotky před/po a&nbsp;vrátíme klíče. Nemovitost je připravená k&nbsp;focení.</p></li>
+    </ol>
+    <div class="hsteps__rail" aria-hidden="true"><i></i><b></b></div>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="veta-h">
+  <div class="wrap ssplit">
+    <div class="ssplit__side stack">
+      <p class="eyebrow">Co říct klientovi</p>
+      <h2 id="veta-h" style="font-size:var(--t-3xl)">Jedna věta, <span class="hl">kterou můžete použít</span></h2>
+    </div>
+    <div class="stack-lg">
+      <blockquote class="xc-quote">Na vyklizení Vám doporučím OdvezemeTo ze Dvora Králové. Pošlete jim pár fotek a&nbsp;do druhého dne máte písemnou cenu. Hotovo bývá do týdne a&nbsp;nemusíte u&nbsp;toho být.“</blockquote>
+      <p class="lead">Klientovi stačí poslat odkaz na <a href="/kontakt/#cena-z-fotek">formulář cena z&nbsp;fotek</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--wash" id="cena-z-fotek" aria-labelledby="form-h">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Domluvme spolupráci</p>
+      <h2 id="form-h">Napište nám. <span class="hl">Ozveme se zítra.</span></h2>
+      <p class="lead">Máte konkrétní nemovitost? Pošlete rovnou fotky a&nbsp;cenu pro prodávajícího máte do druhého dne. Chcete se nejdřív domluvit na spolupráci? Napište do poznámky název kanceláře nebo SVJ.</p>
+      <ul class="checks" style="margin-top:32px">
+        <li>Domluvíme, jak nám předávat kontakty</li>
+        <li>Pro SVJ a&nbsp;obce rámcová smlouva na opakované zakázky</li>
+        <li>Fotky před/po pošleme i&nbsp;Vám</li>
+      </ul>
+    </div>
+    <div class="form-card"><QuoteForm id="partner" typ="firma" /></div>
+  </div>
+</section>
+</Base>

@@ -1,0 +1,12 @@
+---
+/** Firemní údaj, nebo viditelný placeholder, dokud ho majitel nedodá. */
+import { site, placeholders } from "../../data/site";
+interface Props { k: keyof typeof placeholders | string; style?: string; text?: string; }
+const { k, style, text } = Astro.props;
+const val = (site as Record<string, unknown>)[k] as string | null | undefined;
+---
+{val
+  ? (k === "telefon" ? <a href={`tel:${val.replace(/\s/g, "")}`} style={style}>{val}</a>
+    : k === "email" ? <a href={`mailto:${val}`} style={style}>{val}</a>
+    : <span style={style}>{val}</span>)
+  : <span class="ph-val" data-todo={k} style={style}>{text ?? placeholders[k] ?? `[${k}]`}</span>}

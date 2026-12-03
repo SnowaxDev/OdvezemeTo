@@ -1,0 +1,152 @@
+---
+// Převedeno z prototypu src/pages/firmy-a-svj.html
+import { withSite } from "../data/site";
+import Base from "../layouts/Base.astro";
+import QuoteForm from "../components/form/QuoteForm.astro";
+const schema = withSite({"@context": "https://schema.org", "@graph": [{"@type": "Service", "name": "Vyklízení pro firmy a SVJ", "serviceType": "Vyklízení sklepů, společných prostor a kanceláří", "description": "Vyklízení sklepů, společných prostor domů a kanceláří pro firmy, SVJ a správce nemovitostí. Písemná nabídka, rámcová smlouva na opakované zakázky, doložení, kam věci skončily. Cena z fotek do 24 hodin.", "provider": {"@type": "LocalBusiness", "name": "OdvezemeTo.cz", "url": "https://odvezemeto.cz/", "address": {"@type": "PostalAddress", "addressLocality": "Dvůr Králové nad Labem", "addressCountry": "CZ"}}, "areaServed": ["Dvůr Králové nad Labem", "Trutnov", "Jaroměř", "Hostinné", "Miletín", "Hořice", "Nová Paka", "Hradec Králové"], "audience": {"@type": "BusinessAudience", "name": "Firmy, SVJ a správci nemovitostí"}, "url": "https://odvezemeto.cz/firmy-a-svj/"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Úvod", "item": "https://odvezemeto.cz/"}, {"@type": "ListItem", "position": 2, "name": "Firmy a SVJ", "item": "https://odvezemeto.cz/firmy-a-svj/"}]}]});
+---
+<Base title="Vyklízení pro firmy a SVJ, Dvůr Králové | OdvezemeTo.cz" desc="Vyklízení sklepů, společných prostor a kanceláří pro firmy, SVJ a správce. Písemná nabídka, rámcová smlouva, vážní lístky. Cena z fotek do 24 hodin." page="svj" schema={schema}>
+<section class="page-hero" aria-labelledby="svj-h1">
+  <span class="giant giant--bottom" aria-hidden="true">SVJ</span>
+  <div class="wrap split split--top">
+    <div>
+      <ol class="crumbs" aria-label="Drobečková navigace">
+        <li><a href="/">Úvod</a></li>
+        <li aria-current="page">Firmy a&nbsp;SVJ</li>
+      </ol>
+      <p class="eyebrow reveal">Pro firmy, SVJ a&nbsp;správce</p>
+      <h1 id="svj-h1" class="reveal reveal-d1" style="margin-top:20px">Vyklízení pro firmy <span class="hl">a&nbsp;SVJ</span></h1>
+      <p class="lead reveal reveal-d2">Sklepy, společné prostory, kanceláře. Nabídku z&nbsp;fotek dostanete písemně do 24 hodin, na opakované zakázky uzavřeme rámcovou smlouvu.</p>
+      <div class="btn-row reveal reveal-d3">
+        <a class="btn" href="#cena-z-fotek">Chci cenu z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a>
+        <a class="link-arrow" href="#ramcova-h">Rámcová smlouva</a>
+      </div>
+    </div>
+    <div class="card card--violet reveal reveal-d2" style="margin-top:8px">
+      <h2 style="font-size:var(--t-xl)">Co dostanete písemně</h2>
+      <ul class="checks">
+        <li>Nabídku s&nbsp;cenou a&nbsp;rozsahem prací</li>
+        <li>Potvrzený termín, do 7 dní</li>
+        <li>Fotodokumentaci před a&nbsp;po</li>
+        <li>Vážní lístky, kam věci skončily</li>
+        <li>Fakturační údaje podle dohody</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="ribbon ribbon--flat" role="marquee" aria-label="Sklepní kóje, Kotelny, Sušárny, Půdy, Kočárkárny, Chodby, Dvory, Kanceláře, Provozovny, Archivy"><div class="ribbon__track"><div class="ribbon__set"><span class="ribbon__item">Sklepní kóje</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Kotelny</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Sušárny</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Půdy</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Kočárkárny</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Chodby</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Dvory</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Kanceláře</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Provozovny</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Archivy</span><span class="ribbon__sep" aria-hidden="true"></span></div></div></div>
+
+<section class="section section--white" aria-labelledby="co-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Co vyklízíme</p>
+      <h2 id="co-h">Prostory, které <span class="hl">nikdo nechce řešit</span></h2>
+    </div>
+    <div class="bento">
+      <div class="tile tile--air t-b reveal">
+        <span class="mark" style="background:var(--white)"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 26V10l11-5 11 5v16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M9 26V15h12v11M9 19h12M9 23h12" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></span>
+        <h3>Sklepy a&nbsp;kóje</h3>
+        <p>Opuštěné sklepní kóje, sklepní chodby, kotelny a&nbsp;sušárny. Vyklidíme jen to, co určíte.</p>
+      </div>
+      <div class="tile tile--ink t-a reveal reveal-d1" style="padding-bottom:clamp(120px,10vw,150px)">
+        <span class="tile__k">Bytové domy</span>
+        <h3>Společné prostory</h3>
+        <p>Půdy, kočárkárny, chodby a&nbsp;dvory bytových domů. Před vyklizením stav nafotíme.</p>
+        <span class="tile__frame" aria-hidden="true"></span><span class="tile__box" aria-hidden="true"></span>
+      </div>
+      <div class="tile t-c reveal reveal-d2">
+        <span class="tile__k">Po stěhování nebo nájmu</span>
+        <h3>Kanceláře a&nbsp;provozovny</h3>
+        <p>Nábytek, archivy, vybavení. Elektro jde k&nbsp;recyklaci.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="ramcova-h">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Opakované zakázky</p>
+      <h2 id="ramcova-h">Rámcová <span class="hl">smlouva</span></h2>
+      <p class="lead">Spravujete více domů nebo vyklízíte pravidelně? Podmínky sjednáme jednou a&nbsp;každou další zakázku pak jen zadáte.</p>
+    </div>
+    <div class="stack">
+      <div class="card card--flat">
+        <h3>Jednorázově</h3>
+        <ul class="checks">
+          <li>Nabídka písemně z&nbsp;fotek do 24 hodin</li>
+          <li>Hotovo do 7 dní, express do 48 h</li>
+          <li>Zadání formulářem, telefonem, e-mailem</li>
+          <li>Fotky před/po a&nbsp;vážní lístky</li>
+        </ul>
+      </div>
+      <div class="card card--violet" style="margin-left:clamp(0px,4vw,48px)">
+        <h3>Rámcová smlouva</h3>
+        <ul class="checks">
+          <li>Podmínky sjednané předem</li>
+          <li>Termíny podle dohody ve smlouvě</li>
+          <li>Jedna kontaktní osoba</li>
+          <li>Fotky před/po a&nbsp;vážní lístky</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="opening" aria-labelledby="doklad-h">
+  <div class="opening__inner section section--ink on-ink" style="position:relative;isolation:isolate;overflow:hidden">
+    <span class="giant giant--top" aria-hidden="true">doloženo</span>
+    <div class="wrap split split--top">
+      <div class="stack">
+        <p class="eyebrow">Podklady pro výbor i&nbsp;účetní</p>
+        <h2 id="doklad-h">Doložíme, <span class="hl">kam věci skončily.</span></h2>
+        <p class="lead">Pro výbor i&nbsp;účetní máte všechno černé na bílém: co se darovalo, co šlo k&nbsp;recyklaci a&nbsp;kolik skončilo na skládce.</p>
+      </div>
+      <div class="card">
+        <ul class="checks">
+          <li>Vážní lístky ze skládky a&nbsp;sběru k&nbsp;fakturaci</li>
+          <li>Fotodokumentace stavu před a&nbsp;po vyklizení</li>
+          <li>Přehled, co šlo k&nbsp;recyklaci a&nbsp;co bylo darováno</li>
+        </ul>
+        <ul class="checks checks--no" style="margin-top:8px">
+          <li>Azbest, barvy, chemikálie, oleje a&nbsp;léčiva neodvážíme. Zprostředkujeme oprávněnou firmu.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--white" aria-labelledby="faq-h">
+  <div class="wrap ssplit">
+    <div class="ssplit__side stack">
+      <p class="eyebrow">Pro správce a&nbsp;výbory SVJ</p>
+      <h2 id="faq-h">Časté <span class="hl">otázky</span></h2>
+      <a class="link-arrow" href="/pro-realitky/">Jste realitní kancelář? Spolupráce pro realitky</a>
+    </div>
+    <div>
+    <div class="faq">
+      <details><summary>Jak řešíte věci ve společných prostorách, které nikdo nepoznává?</summary><div class="faq__a"><p>Vyklízíme jen to, co určíte. Doporučujeme vlastníky předem upozornit, například vývěskou s&nbsp;termínem. Stav před vyklizením nafotíme, takže máte podklad pro výbor.</p></div></details>
+      <details><summary>Na koho bude vystavená faktura?</summary><div class="faq__a"><p>Fakturační údaje domluvíme spolu s&nbsp;nabídkou. K&nbsp;vyúčtování doložíme vážní lístky.</p></div></details>
+      <details><summary>Musí být při vyklízení někdo z&nbsp;nás?</summary><div class="faq__a"><p>Nemusí. Stačí zpřístupnit prostory, například předáním klíčů. Po skončení pošleme fotky a&nbsp;klíče vrátíme, kam určíte.</p></div></details>
+    </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--wash" id="cena-z-fotek" aria-labelledby="form-h">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Nabídka z&nbsp;fotek do 24 hodin</p>
+      <h2 id="form-h">Pošlete fotky. <span class="hl">Nabídku máte zítra.</span></h2>
+      <p class="lead">Písemně, s&nbsp;rozsahem prací a&nbsp;termínem. U&nbsp;větších objektů domluvíme krátkou prohlídku zdarma v&nbsp;okolí Dvora Králové.</p>
+      <ul class="checks" style="margin-top:32px">
+        <li>Písemná nabídka bez závazku</li>
+        <li>Hotovo do 7 dní od potvrzení</li>
+        <li>Rámcová smlouva na opakované zakázky</li>
+      </ul>
+    </div>
+    <div class="form-card"><QuoteForm id="svj" typ="firma" /></div>
+  </div>
+</section>
+</Base>

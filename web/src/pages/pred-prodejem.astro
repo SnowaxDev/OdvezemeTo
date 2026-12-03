@@ -1,0 +1,143 @@
+---
+// Převedeno z prototypu src/pages/pred-prodejem.html
+import { withSite } from "../data/site";
+import Base from "../layouts/Base.astro";
+import QuoteForm from "../components/form/QuoteForm.astro";
+const schema = withSite({"@context": "https://schema.org", "@graph": [{"@type": "Service", "name": "Vyklizení před prodejem", "serviceType": "Vyklizení nemovitosti před prodejem", "description": "Vyklizení bytu nebo domu před prodejem do 7 dní, express do 48 hodin. Fotky před/po pro inzerát, předání klíčů bez přítomnosti majitele. Cena z fotek do 24 hodin.", "provider": {"@type": "LocalBusiness", "name": "OdvezemeTo.cz", "url": "https://odvezemeto.cz/", "address": {"@type": "PostalAddress", "addressLocality": "Dvůr Králové nad Labem", "addressCountry": "CZ"}}, "areaServed": ["Dvůr Králové nad Labem", "Trutnov", "Jaroměř", "Hostinné", "Miletín", "Hořice", "Nová Paka", "Hradec Králové"], "url": "https://odvezemeto.cz/pred-prodejem/"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Úvod", "item": "https://odvezemeto.cz/"}, {"@type": "ListItem", "position": 2, "name": "Před prodejem", "item": "https://odvezemeto.cz/pred-prodejem/"}]}]});
+---
+<Base title="Vyklizení bytu před prodejem, Dvůr Králové | OdvezemeTo.cz" desc="Vyklidíme byt nebo dům před prodejem do 7 dní, express do 48 h. Fotky před/po pro inzerát, klíče předáme makléři. Cena z fotek do 24 hodin, bez závazku." page="prodej" schema={schema}>
+<section class="page-hero" aria-labelledby="prodej-h1">
+  <span class="giant giant--bottom" aria-hidden="true">prodej</span>
+  <div class="wrap split">
+    <div>
+      <ol class="crumbs" aria-label="Drobečková navigace">
+        <li><a href="/">Úvod</a></li>
+        <li aria-current="page">Před prodejem</li>
+      </ol>
+      <p class="eyebrow reveal">Pro prodávající a&nbsp;makléře</p>
+      <h1 id="prodej-h1" class="reveal reveal-d1" style="margin-top:20px">Prázdný byt <span class="hl">připravený k&nbsp;prodeji</span></h1>
+      <p class="lead reveal reveal-d2">Prázdný byt se lépe fotí i&nbsp;prohlíží. Vyklidíme ho do 7 dní, nafotíme před a&nbsp;po a&nbsp;klíče předáme makléři. Majitel u&nbsp;toho být nemusí.</p>
+      <div class="btn-row reveal reveal-d3">
+        <a class="btn" href="#cena-z-fotek">Chci cenu z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a>
+        <a class="link-arrow" href="/pro-realitky/">Jsem makléř</a>
+      </div>
+      <ul class="promises reveal reveal-d3" aria-label="Co slibujeme">
+        <li>Cena z&nbsp;fotek do 24 hodin</li>
+        <li>Vyklizeno do 7 dní</li>
+        <li>Express do 48 h</li>
+      </ul>
+    </div>
+    <div class="reveal reveal-d2">
+      <div class="ba" role="group" aria-label="Před a po: stejný byt ze stejného místa">
+        <div class="ba__side ba__after">
+          <div class="ba__room"></div>
+          <div class="ba__ph">Foto po</div>
+        </div>
+        <div class="ba__side ba__before">
+          <div class="ba__room"></div>
+          <div class="ba__boxes" aria-hidden="true"><i style="width:22%;height:58%"></i><i style="width:14%;height:82%"></i><i style="width:26%;height:40%"></i><i style="width:12%;height:66%"></i><i style="width:16%;height:50%"></i></div>
+          <div class="ba__ph">Foto před</div>
+        </div>
+        <span class="ba__label ba__label--before">Před</span>
+        <span class="ba__label ba__label--after">Po</span>
+        <input type="range" min="0" max="100" value="56" aria-label="Posunout předěl mezi před a po">
+        <div class="ba__handle" aria-hidden="true"><span class="ba__knob">↔</span></div>
+      </div>
+      <div class="ba__caption"><span>Stejné místo, stejný úhel.</span><span class="todo-tag">foto z&nbsp;první zakázky</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="ribbon" role="marquee" aria-label="Celý byt, Sklep, Balkon, Garáž, Obsah skříní, Spotřebiče, Fotky před a po, Klíče makléři"><div class="ribbon__track"><div class="ribbon__set"><span class="ribbon__item">Celý byt</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Sklep</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Balkon</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Garáž</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Obsah skříní</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Spotřebiče</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item">Fotky před a&nbsp;po</span><span class="ribbon__sep" aria-hidden="true"></span><span class="ribbon__item ribbon__item--o">Klíče makléři</span><span class="ribbon__sep" aria-hidden="true"></span></div></div></div>
+
+<section class="section section--white" aria-labelledby="co-h" style="padding-top:clamp(112px,12vw,176px)">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow">Co pro prodej uděláme</p>
+      <h2 id="co-h">Připraveno <span class="hl">na prohlídky</span></h2>
+      <p class="lead">Od prvních fotek po předání klíčů. Vy řešíte prodej, my uděláme místo.</p>
+    </div>
+    <div class="bento">
+      <div class="tile tile--ink t-a reveal" style="padding-bottom:clamp(120px,10vw,150px)">
+        <span class="tile__k">Celý byt i&nbsp;sklep</span>
+        <h3>Vyklidíme všechno, co v&nbsp;bytě zůstalo</h3>
+        <p>Nábytek, spotřebiče, obsah skříní, sklep, balkon i&nbsp;garáž. Použitelné věci darujeme nebo vykoupíme, zbytek odvezeme. Na konci zameteme.</p>
+        <span class="tile__frame" aria-hidden="true"></span><span class="tile__box" aria-hidden="true"></span>
+      </div>
+      <div class="tile tile--air t-b reveal reveal-d1">
+        <span class="tile__k">Podklad pro inzerát</span>
+        <h3>Fotky před a&nbsp;po</h3>
+        <p>Každou místnost nafotíme před i&nbsp;po vyklizení ze stejného místa. Fotky „po“ se hodí jako podklad pro inzerát, pro majitele jsou důkazem, že je hotovo.</p>
+      </div>
+      <div class="tile tile--violet t-c reveal reveal-d2">
+        <span class="tile__k">Do 7 dní, express 48 h</span>
+        <h3>Termín podle prodeje</h3>
+        <span class="tile__box" aria-hidden="true"></span>
+      </div>
+      <div class="tile reveal" style="grid-column:1/-1">
+        <div class="split" style="gap:var(--s3)">
+          <div class="stack-sm">
+            <span class="tile__k">Bydlíte jinde?</span>
+            <h3>Klíče bez majitele</h3>
+          </div>
+          <p>Klíče převezmeme od Vás nebo od makléře a&nbsp;po vyklizení je vrátíme, kam určíte. Průběžně posíláme fotky. Hotovo do 7 dní od potvrzení, a&nbsp;když se blíží focení nebo první prohlídka, zvládneme express do 48 hodin.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hsteps" data-hscroll aria-labelledby="tyden-h">
+  <div class="hsteps__sticky">
+    <div class="wrap hsteps__head">
+      <div class="head" style="margin-bottom:0">
+        <p class="eyebrow">Jeden týden</p>
+        <h2 id="tyden-h">Z&nbsp;fotek k&nbsp;prázdnému bytu <span class="hl">do 7 dní</span></h2>
+        <p class="lead">Cenu i&nbsp;termín znáte písemně předem. Když na místě najdeme výrazně víc, řekneme to před začátkem práce.</p>
+      </div>
+    </div>
+    <ol class="hsteps__track" style="list-style:none;margin:0">
+      <li class="hpanel"><h3>Pošlete fotky</h3><p>Pár fotek z&nbsp;mobilu a&nbsp;adresu. Fotky může poslat i&nbsp;makléř.</p></li>
+      <li class="hpanel hpanel--ink"><h3>Cena do 24 hodin</h3><p>Písemná cena, co v&nbsp;ní je, a&nbsp;návrh termínu.</p></li>
+      <li class="hpanel"><h3>Vyklidíme</h3><p>Do 7 dní, nebo do 48 hodin v&nbsp;expresním režimu.</p></li>
+      <li class="hpanel hpanel--ink"><h3>Předáme klíče</h3><p>Zametený byt, fotky před/po a&nbsp;vážní lístky, kam věci skončily.</p></li>
+    </ol>
+    <div class="hsteps__rail" aria-hidden="true"><i></i><b></b></div>
+  </div>
+</section>
+
+<section class="section section--tight" aria-labelledby="makler-h">
+  <div class="wrap">
+    <div class="callout on-ink">
+      <svg class="frame-deco" viewBox="0 0 120 128" aria-hidden="true" style="opacity:.08;width:420px;right:-60px"><path d="M78 22H34a14 14 0 0 0-14 14v56a14 14 0 0 0 14 14h44" fill="none" stroke="#C4ADFF" stroke-width="12" stroke-linecap="round"/><rect x="62" y="42" width="48" height="48" rx="9" fill="#C4ADFF"/></svg>
+      <div class="split" style="position:relative">
+        <div class="stack">
+          <p class="eyebrow">Pro realitní makléře</p>
+          <h2 id="makler-h" style="font-size:var(--t-2xl)">Doporučte nás klientovi, zbytek zařídíme.</h2>
+        </div>
+        <div class="stack">
+          <p>Platí prodávající, Vy máte vyklizenou nemovitost včas na focení. Domluvíme se přímo s&nbsp;klientem, fotky před/po pošleme i&nbsp;Vám a&nbsp;odměnu za doporučení domluvíme.</p>
+          <a class="link-arrow" href="/pro-realitky/">Spolupráce pro realitky</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--wash" id="cena-z-fotek" aria-labelledby="form-h">
+  <div class="wrap split split--top">
+    <div class="stack">
+      <p class="eyebrow">Cena z&nbsp;fotek do 24 hodin</p>
+      <h2 id="form-h">Pošlete fotky. <span class="hl">Za týden je prázdno.</span></h2>
+      <p class="lead">Bez prohlídky, bez závazku. Do druhého dne máte písemnou cenu a&nbsp;termín, nejpozději do 7 dní.</p>
+      <ul class="checks" style="margin-top:32px">
+        <li>Fotky před/po pro inzerát</li>
+        <li>Klíče předáme makléři, nebo kam určíte</li>
+        <li>Express do 48 hodin, když to spěchá</li>
+      </ul>
+      <p style="margin-top:40px;font-size:var(--t-sm)">Na přání domluvíme i&nbsp;úpravu zahrady se sesterským SeknuTo.cz a&nbsp;tlakové mytí venkovních ploch se Smyjemeto.cz.</p>
+    </div>
+    <div class="form-card"><QuoteForm id="prodej" typ="byt" /></div>
+  </div>
+</section>
+</Base>

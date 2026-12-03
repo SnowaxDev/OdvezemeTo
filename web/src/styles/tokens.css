@@ -1,0 +1,51 @@
+/* OdvezemeTo.cz — design tokeny v3 „Noc & světlo“ (zdroj: prototyp css/styles.css, brand-spec.md) */
+:root {
+  /* paleta v2 „Noc & světlo" */
+  --violet: #7B3CF0;       /* akce na světlém (bílý text 5.6:1) */
+  --violet-deep: #5A22C8;  /* odkazy, hover (7.9:1 na chalk) */
+  --ink: #140D22;          /* noc: text i tmavé plochy */
+  --air: #CDB8FF;          /* lila: akcent na noci (10.7:1), světlý blok */
+  --paper: #FAF8F4;        /* chalk: teplá bílá, prázdná prosvětlená místnost */
+  --muted: #5C536B;        /* sekundární text (6.8:1) */
+  --line: #E6E0EC;         /* jen dekorativní linky */
+  --clutter: #8B857D;      /* jen strana PŘED */
+  --wa: #25D366;
+  --white: #FFFFFF;
+  --field: #857C96;        /* hrany formulářových prvků (3.95:1, WCAG 1.4.11) */
+  --field-ink: #6F6489;    /* hrany UI na noci (3.5:1) */
+  --error: #B3261E;        /* chyba = vždy i text + ikona, nikdy jen barva */
+
+  /* odvozené tóny */
+  --violet-wash: #EFE9FB;
+  --violet-soft: #DCCDF8;
+  --ink-2: #221737;
+  --ink-line: #3B2F55;
+  --air-dim: #BEB2DE;
+  --clutter-wash: #ECE8E1;
+
+  /* typografie */
+  --f-head: "Montserrat", "Segoe UI", sans-serif;
+  --f-body: "Manrope", "Segoe UI", sans-serif;
+  --t-xs: 0.8125rem;
+  --t-sm: 0.9375rem;
+  --t-base: 1.125rem;
+  --t-lg: 1.3125rem;
+  --t-xl: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  --t-2xl: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  --t-3xl: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
+  --t-hero: clamp(2.75rem, 1.6rem + 5.2vw, 5.5rem);
+
+  /* prostor — 8pt */
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s5: 48px; --s6: 64px; --s7: 96px; --s8: 128px;
+  --wrap: 1200px;
+  --gutter: clamp(16px, 4vw, 40px);
+
+  /* signature */
+  --r-card: 16px 4px 16px 16px;   /* výstupní roh vpravo nahoře */
+  --r-btn: 12px 3px 12px 12px;
+  --r-chip: 999px;
+  --shift: 6px 6px 0;
+  --shift-sm: 4px 4px 0;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur: 220ms;
+}
