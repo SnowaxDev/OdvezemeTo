@@ -66,3 +66,32 @@ jobs:
       - run: npm run build
       - name: Lighthouse CI
         run: npx --yes @lhci/cli@0.15.1 autorun --config=lighthouserc.json
+
+  visual:
+    name: Vizuální shoda s prototypem
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build prototypu (zdroj pravdy)
+        working-directory: .
+        run: python3 build.py
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Srovnání 1440/1024/390 (výšky stránek musí sedět)
+        run: node tests/visual-diff.mjs /tmp/vdiff 1440,1024,390
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-diff
+          path: /tmp/vdiff
+          retention-days: 7
