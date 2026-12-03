@@ -2,11 +2,11 @@
  * Sestavení služeb podle konfigurace (real / mock). Mock instance žijí v globalThis,
  * aby přežily HMR v `astro dev` a obsah (fotky, maily) byl dostupný napříč routami.
  */
-import { loadConfig, type AppConfig } from "./config";
+import { loadConfig, readEnv, type AppConfig } from "./config";
 import type { Db, Mailer, Storage } from "./ports";
 import { MemoryDb } from "./db/memory";
 import { MemoryStorage } from "./storage/memory";
-import { MemoryMailer } from "./mail/mailers";
+import { MemoryMailer } from "./mail/memory";
 
 export interface Services {
   config: AppConfig;
@@ -38,7 +38,7 @@ export function setServicesOverride(s: Services | null) {
 /** Vrátí služby, nebo null, když konfigurace chybí (→ 503). */
 export async function getServices(): Promise<Services | null> {
   if (G.__odvezemetoOverride) return G.__odvezemetoOverride;
-  const config = loadConfig();
+  const config = loadConfig(await readEnv());
   if (config.mode === "misconfigured") {
     console.error("[konfigurace] API je vypnuté:", config.problems.join(" "));
     return null;
@@ -52,7 +52,7 @@ export async function getServices(): Promise<Services | null> {
   }
   if (!G.__odvezemetoReal) {
     const [{ createDrizzleDb }, { createBlobStorage }, { createResendMailer }] = await Promise.all([
-      import("./db/drizzle"), import("./storage/blob"), import("./mail/mailers"),
+      import("./db/drizzle"), import("./storage/blob"), import("./mail/resend"),
     ]);
     G.__odvezemetoReal = {
       config,

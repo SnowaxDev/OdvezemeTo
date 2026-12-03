@@ -28,16 +28,35 @@ export interface AppConfig {
   turnstile: { siteKey: string; secretKey: string } | null;
 }
 
-/** Sloučí import.meta.env (Astro/Vite, včetně .env) a process.env (Vercel runtime). */
-export function readEnv(): EnvSource {
-  const meta = ((import.meta as unknown as { env?: EnvSource }).env ?? {}) as EnvSource;
+export const ENV_KEYS = [
+  "VERCEL_ENV", "MOCK_SERVICES", "SITE_URL", "DATABASE_URL", "BLOB_READ_WRITE_TOKEN", "RESEND_API_KEY",
+  "MAIL_FROM", "OWNER_EMAIL", "IP_HASH_SALT", "PHOTO_LINK_SECRET", "CRON_SECRET",
+  "TURNSTILE_SITE_KEY", "PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY",
+] as const;
+
+/**
+ * Proměnné prostředí čteme jen z process.env (Vercel runtime) a jen známé klíče.
+ * Záměrně tu vůbec nepoužíváme `import.meta.env`: Astro by pak do serverového bundlu vložilo hodnoty
+ * proměnných z doby buildu (včetně tajných). Při vývoji (NODE_ENV ≠ production) doplníme hodnoty
+ * ze souboru `.env` přes Vite loadEnv.
+ */
+export async function readEnv(): Promise<EnvSource> {
   const proc = (typeof process !== "undefined" ? process.env : {}) as EnvSource;
-  return { ...meta, ...proc };
+  let fromFile: EnvSource = {};
+  if (typeof process !== "undefined" && process.env.NODE_ENV !== "production") {
+    try {
+      const vite = await import(/* @vite-ignore */ "vite");
+      fromFile = vite.loadEnv("development", process.cwd(), "");
+    } catch { /* bez .env */ }
+  }
+  const out: EnvSource = {};
+  for (const k of ENV_KEYS) out[k] = proc[k] ?? fromFile[k];
+  return out;
 }
 
 const nonEmpty = (v: string | undefined) => (v && v.trim() ? v.trim() : undefined);
 
-export function loadConfig(env: EnvSource = readEnv()): AppConfig {
+export function loadConfig(env: EnvSource): AppConfig {
   const g = (k: string) => nonEmpty(env[k]);
   const vercelEnv = g("VERCEL_ENV");
   const isProduction = vercelEnv === "production";

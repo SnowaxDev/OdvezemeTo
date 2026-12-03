@@ -10,17 +10,17 @@
   background: var(--white); color: var(--ink); border: 2px solid var(--line); border-radius: var(--r-card);
   font-size: var(--t-xs); font-weight: 600; cursor: default;
 }
-.drop__name { grid-column: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-head); font-weight: 700; }
-.drop__pct { grid-column: 2; font-variant-numeric: tabular-nums; color: var(--muted); }
+.drop__name { grid-column: 1; grid-row: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--f-head); font-weight: 700; }
+.drop__pct { grid-column: 2; grid-row: 1; font-variant-numeric: tabular-nums; color: var(--muted); }
 .drop__remove {
-  grid-column: 3; grid-row: 1 / span 2; min-height: 44px; padding: 6px 12px;
+  grid-column: 3; grid-row: 1 / span 3; min-height: 44px; padding: 6px 12px;
   background: transparent; border: 2px solid var(--field); border-radius: var(--r-btn); color: var(--ink);
   font: 700 var(--t-xs)/1 var(--f-head); cursor: pointer; transition: border-color var(--dur), background var(--dur);
 }
 .drop__remove:hover { border-color: var(--ink); background: var(--violet-wash); }
 .drop__remove:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
-.drop__status { grid-column: 1 / span 2; color: var(--muted); font-weight: 600; }
-.drop__bar { grid-column: 1 / span 2; display: block; height: 6px; background: var(--violet-wash); border-radius: var(--r-chip); overflow: hidden; }
+.drop__status { grid-column: 1 / span 2; grid-row: 2; color: var(--muted); font-weight: 600; }
+.drop__bar { grid-column: 1 / span 2; grid-row: 3; display: block; height: 6px; background: var(--violet-wash); border-radius: var(--r-chip); overflow: hidden; }
 .drop__bar > span { display: block; height: 100%; width: 0; background: var(--violet); border-radius: inherit; transition: width var(--dur) var(--ease); }
 .drop__item[data-state="done"] { border-color: var(--air); }
 .drop__item[data-state="done"] .drop__status { color: var(--violet-deep); font-weight: 700; }
