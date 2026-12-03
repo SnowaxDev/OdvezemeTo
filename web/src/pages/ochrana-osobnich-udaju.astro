@@ -73,18 +73,19 @@ const schema = withSite({"@context": "https://schema.org", "@type": "BreadcrumbL
       <h2 id="zasady-4">4. Jak dlouho údaje uchováváme</h2>
       <p>Navrhované lhůty, které provozovatel potvrdí:</p>
       <ul>
-        <li><strong>Poptávka bez objednávky</strong> – fotky a&nbsp;kontakt smažeme nejpozději do <span class="ph-val" data-todo="lhuta-poptavka">[6 měsíců]</span> od odeslání nabídky.</li>
-        <li><strong>Provedená zakázka</strong> – údaje k&nbsp;zakázce uchováváme po dobu nutnou k&nbsp;jejímu vyřízení a&nbsp;případným reklamacím, účetní doklady po dobu, kterou stanoví účetní a&nbsp;daňové předpisy.</li>
+        <li><strong>Poptávka bez objednávky</strong> – fotky a&nbsp;kontakt smažeme automaticky nejpozději 12&nbsp;měsíců od odeslání poptávky.</li>
+        <li><strong>Provedená zakázka</strong> – fotky a&nbsp;kontakt z&nbsp;poptávky smažeme automaticky 24&nbsp;měsíců po dokončení (kvůli případným reklamacím), účetní doklady uchováváme po dobu, kterou stanoví účetní a&nbsp;daňové předpisy.</li>
         <li><strong>Fotky před/po</strong> – uchováváme jako záznam o&nbsp;provedené práci. Na webu nebo sociálních sítích je zveřejníme jen s&nbsp;Vaším výslovným souhlasem a&nbsp;bez údajů, podle kterých by šlo poznat adresu.</li>
       </ul>
 
       <h2 id="zasady-5">5. Komu údaje předáváme</h2>
       <p>Vaše údaje neprodáváme ani je nepředáváme nikomu dalšímu pro jeho vlastní účely. Přístup k&nbsp;nim mohou mít jen služby, které nám pomáhají s&nbsp;provozem, a&nbsp;to jen v&nbsp;nutném rozsahu:</p>
       <ul>
-        <li>poskytovatel webhostingu a&nbsp;formuláře <span class="ph-val" data-todo="zpracovatele">[doplnit]</span>,</li>
-        <li>poskytovatel e-mailu a&nbsp;komunikačních aplikací (například WhatsApp) <span class="ph-val" data-todo="zpracovatele">[doplnit]</span>,</li>
+        <li>Vercel Inc. (provoz webu a&nbsp;úložiště fotek z&nbsp;formuláře) a&nbsp;Neon Inc. (databáze poptávek),</li>
+        <li>Resend (odesílání e-mailů z&nbsp;formuláře), poskytovatel e-mailové schránky a&nbsp;komunikačních aplikací (například WhatsApp) <span class="ph-val" data-todo="zpracovatele">[doplnit]</span>,</li>
         <li>účetní, pokud ji využíváme <span class="ph-val" data-todo="zpracovatele">[doplnit]</span>.</li>
       </ul>
+      <p>Vercel, Neon a&nbsp;Resend jsou firmy z&nbsp;USA; předání údajů probíhá na základě smluvních záruk podle GDPR. <span class="todo-tag">právně ověřit, region dat a&nbsp;smlouvy o&nbsp;zpracování</span></p>
 
       <h2 id="zasady-6">6. Vaše práva</h2>
       <p>Kdykoliv nás můžete požádat:</p>
@@ -99,7 +100,7 @@ const schema = withSite({"@context": "https://schema.org", "@type": "BreadcrumbL
       <p>Na Vaši žádost odpovíme bez zbytečného odkladu, nejpozději do jednoho měsíce.</p>
 
       <h2 id="zasady-7">7. Cookies a&nbsp;technické údaje</h2>
-      <p>Web nepoužívá reklamní ani analytické cookies. <span class="todo-tag">ověřit před spuštěním</span> Písma se načítají ze služby Google Fonts, která při tom může zpracovat Vaši IP adresu. <span class="ph-val" data-todo="fonty">[zvážit lokální uložení písem]</span></p>
+      <p>Web nepoužívá reklamní ani analytické cookies. <span class="todo-tag">ověřit před spuštěním</span> Písma jsou uložená přímo na našem webu, nic se kvůli nim nenačítá od třetích stran. Návštěvnost měříme souhrnně a&nbsp;bez cookies (Vercel Web Analytics).</p>
 
       <h2 id="zasady-8">8. Platnost</h2>
       <p>Tyto zásady platí od <span class="ph-val" data-todo="datum">[doplnit datum]</span>. Pokud je změníme, aktuální znění najdete vždy na této stránce.</p>
