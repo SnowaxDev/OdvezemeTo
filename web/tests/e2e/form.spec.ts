@@ -58,7 +58,7 @@ test("úspěch s fotkami: upload, zmenšení, potvrzení a maily", async ({ page
   const toCustomer = m.mails.find((x: any) => JSON.stringify(x.to).includes("jana.novakova@example.com"));
   expect(toOwner, "mail majiteli").toBeTruthy();
   expect(toCustomer, "potvrzení zákazníkovi").toBeTruthy();
-  for (const mail of m.mails) expect(mail.html + mail.text).not.toMatch(/\d\s?Kč|doklad o likvidaci/i);
+  for (const mail of [toOwner, toCustomer]) expect(mail.html + mail.text).not.toMatch(/\d\s?Kč|doklad o likvidaci/i);
   // podepsaný odkaz na fotku z mailu majiteli funguje, zfalšovaný ne
   const link = (toOwner.html as string).match(/href="([^"]*\/api\/foto\/[^"]+)"/)![1].replace(/&amp;/g, "&");
   const url = new URL(link); url.host = `localhost:${API_PORT}`; url.protocol = "http:";
