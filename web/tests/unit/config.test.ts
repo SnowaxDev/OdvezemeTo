@@ -23,6 +23,13 @@ describe("konfigurace a MOCK režim", () => {
     expect(c.mode).toBe("misconfigured");
     expect(c.problems.join(" ")).toContain("RESEND_API_KEY");
   });
+  it("preview bez Resendu = real s vypnutými e-maily; v produkci Resend povinný", () => {
+    const { RESEND_API_KEY: _r, MAIL_FROM: _m, OWNER_EMAIL: _o, ...noMail } = REAL;
+    const c = loadConfig({ VERCEL_ENV: "preview", ...noMail });
+    expect(c.mode).toBe("real");
+    expect(c.resendApiKey).toBeUndefined();
+    expect(loadConfig({ VERCEL_ENV: "production", ...noMail }).mode).toBe("misconfigured");
+  });
   it("Turnstile jen když jsou oba klíče", () => {
     expect(loadConfig({ TURNSTILE_SECRET_KEY: "x" }).turnstile).toBeNull();
     expect(loadConfig({ TURNSTILE_SECRET_KEY: "x", PUBLIC_TURNSTILE_SITE_KEY: "y" }).turnstile).toEqual({ siteKey: "y", secretKey: "x" });

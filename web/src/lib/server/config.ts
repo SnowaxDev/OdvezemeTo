@@ -18,6 +18,7 @@ export interface AppConfig {
   problems: string[];
   databaseUrl?: string;
   blobToken?: string;
+  /** undefined = e-maily vypnuté (jen mimo produkci) */
   resendApiKey?: string;
   mailFrom: string;
   ownerEmail: string;
@@ -83,7 +84,10 @@ export function loadConfig(env: EnvSource): AppConfig {
     mode = "mock";
   } else {
     mode = "real";
-    for (const k of ["DATABASE_URL", "BLOB_READ_WRITE_TOKEN", "RESEND_API_KEY", "MAIL_FROM", "OWNER_EMAIL", "IP_HASH_SALT", "PHOTO_LINK_SECRET"]) {
+    // e-maily jsou povinné jen v produkci; v preview bez Resendu se poptávky jen ukládají (událost mail_*_failed)
+    const required = ["DATABASE_URL", "BLOB_READ_WRITE_TOKEN", "IP_HASH_SALT", "PHOTO_LINK_SECRET"];
+    if (isProduction || g("RESEND_API_KEY")) required.push("RESEND_API_KEY", "MAIL_FROM", "OWNER_EMAIL");
+    for (const k of required) {
       if (!g(k)) problems.push(`Chybí proměnná ${k}.`);
     }
     if (problems.length) mode = "misconfigured";

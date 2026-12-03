@@ -58,7 +58,9 @@ export async function getServices(): Promise<Services | null> {
       config,
       db: createDrizzleDb(config.databaseUrl!),
       storage: createBlobStorage(config.blobToken!),
-      mailer: createResendMailer(config.resendApiKey!, config.mailFrom),
+      mailer: config.resendApiKey
+        ? createResendMailer(config.resendApiKey, config.mailFrom)
+        : { send: async () => { throw new Error("E-maily nejsou nastavené (chybí RESEND_API_KEY) – poptávka je jen v databázi."); } },
       now: () => new Date(),
       fetch: (...a) => fetch(...a),
     };

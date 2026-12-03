@@ -132,3 +132,11 @@ Tabulky: `inquiries` (stav `nova|naceneno|termin|hotovo|zruseno`), `inquiry_phot
 ## Obsahová pravidla v e-mailech
 
 Žádné ceny ani sliby navíc, nikdy „doklad o likvidaci“. Potvrzení zákazníkovi: „Fotky máme, děkujeme. Do 24 hodin Vám pošleme písemnou cenu a návrh termínu.“ U typu `pozustalost` navíc jednou „Je nám líto Vaší ztráty.“ Patička: „OdvezemeTo.cz – vyklízení, Dvůr Králové nad Labem a okolí“ (firemní údaje zatím nejsou).
+
+## Nasazení na Vercel
+- Projekt `odvezemeto` (Root Directory `web`, funkce v `fra1`), náhledy chráněné přihlášením k Vercelu.
+- Build spouští `npm run vercel-build` = `scripts/migrate.mjs` (Drizzle migrace, když je `DATABASE_URL`) + `astro build`.
+- Úložiště fotek: Vercel Blob `odvezemeto-fotky` (private, fra1) – `BLOB_READ_WRITE_TOKEN` doplní Vercel.
+- Databáze: Neon přes Vercel Marketplace (Storage → Neon, region Frankfurt) – `DATABASE_URL` doplní integrace.
+- E-maily: bez `RESEND_API_KEY` se v preview poptávky jen ukládají (událost `mail_*_failed`); v produkci jsou
+  `RESEND_API_KEY`, `MAIL_FROM` a `OWNER_EMAIL` povinné (jinak API vrací 503).

@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "vercel-build": "node scripts/migrate.mjs && astro build"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",
