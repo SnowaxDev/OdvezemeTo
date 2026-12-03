@@ -1,5 +1,6 @@
 // Vizuální srovnání prototypu (../site, python build.py) s Astro buildem (dist).
-// node tests/visual-diff.mjs <outdir> [šířky]   – vypíše % odlišných pixelů na stránku a uloží diff PNG
+// node tests/visual-diff.mjs <outdir> [šířky]   – snímky viewportu po celé stránce; vypíše % odlišných pixelů
+// a uloží nejhorší dvojici snímků. Prototyp načítá písma z Google Fonts (potřebuje síť).
 import { chromium } from "playwright";
 import sharp from "sharp";
 import http from "node:http";
@@ -24,12 +25,8 @@ function serve(root, port, clean) {
   }).listen(port);
 }
 const proto = serve(path.resolve("../site"), 4401, false);
-const astro = serve(path.resolve("dist"), 4402, true);
+const astro = serve(path.resolve(fs.existsSync("dist/client") ? "dist/client" : "dist"), 4402, true);
 const pages = fs.readdirSync("../site").filter((f) => f.endsWith(".html")).sort();
-// prototyp dostane stejná lokální písma jako Astro build (jinak se srovnávají fonty, ne layout)
-const cssFile = fs.readdirSync("dist/_astro").find((f) => f.endsWith(".css"));
-const FONTS = (fs.readFileSync(`dist/_astro/${cssFile}`, "utf8").match(/@font-face\{[^}]*\}/g) || [])
-  .join("\n").replace(/url\(\/_astro\//g, "url(http://localhost:4402/_astro/");
 const b = await chromium.launch();
 async function shots(url, w) {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 }, reducedMotion: "reduce" });
