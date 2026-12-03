@@ -1,0 +1,77 @@
+---
+/** Přihlášení do administrace: magic link e-mailem, volitelně záložní heslo (ADMIN_PASSWORD_HASH). */
+import Admin from "../../layouts/Admin.astro";
+import { getServices } from "../../lib/server/services";
+import { adminReady, passwordLogin, requestMagicLink } from "../../lib/server/admin/auth";
+import { createSessionValue, sessionCookieHeader } from "../../lib/server/admin/session";
+import { clientIp } from "../../lib/server/http";
+
+export const prerender = false;
+
+const services = (await getServices())!;
+const ready = adminReady(services);
+if (!ready.ok) return new Response("Administrace je dočasně vypnutá.", { status: 503 });
+if (Astro.locals.admin && Astro.request.method === "GET") return Astro.redirect("/admin/", 303);
+
+let state: "" | "sent" | "pw_invalid" | "pw_limited" = "";
+let emailValue = "";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData().catch(() => new FormData());
+  const ip = clientIp(Astro.request, () => Astro.clientAddress);
+  emailValue = String(form.get("email") ?? "").slice(0, 254);
+  if (form.get("akce") === "heslo" && ready.passwordEnabled) {
+    const r = await passwordLogin(services, form.get("email"), form.get("heslo"), ip);
+    if (r.ok) {
+      return new Response(null, {
+        status: 303,
+        headers: { location: "/admin/", "set-cookie": sessionCookieHeader(createSessionValue(r.email, ready.secret, services.now()), Astro.url) },
+      });
+    }
+    state = r.reason === "limited" ? "pw_limited" : "pw_invalid";
+  } else {
+    const r = await requestMagicLink(services, form.get("email"), ip, Astro.url.origin);
+    if (r !== "sent") console.info(`[admin] žádost o přihlašovací odkaz: ${r}`);
+    state = "sent";
+  }
+}
+const loggedOut = Astro.url.searchParams.has("odhlaseno");
+---
+<Admin title="Přihlášení">
+  <div class="adm-login">
+    <div class="adm-head">
+      <p class="eyebrow">Administrace</p>
+      <h1>Přihlášení</h1>
+    </div>
+    {loggedOut && !state && <p class="adm-flash adm-flash--ok" role="status">Byli jste odhlášeni.</p>}
+    {state === "sent" && <p class="adm-flash adm-flash--ok" role="status">Pokud je adresa povolená, poslali jsme odkaz. Platí 15 minut.</p>}
+    {state === "pw_invalid" && <p class="adm-flash adm-flash--err" role="alert">E-mail nebo heslo nesedí.</p>}
+    {state === "pw_limited" && <p class="adm-flash adm-flash--err" role="alert">Příliš mnoho pokusů. Zkuste to prosím za hodinu.</p>}
+
+    <form class="adm-card form" method="post" action="/admin/prihlaseni/">
+      <input type="hidden" name="akce" value="odkaz">
+      <div class="field">
+        <label for="adm-email">E-mail</label>
+        <input class="input" id="adm-email" name="email" type="email" autocomplete="email" required value={emailValue}>
+      </div>
+      <button class="btn btn--block" type="submit">Poslat přihlašovací odkaz</button>
+    </form>
+
+    {ready.passwordEnabled && (
+      <>
+        <p class="adm-or">nebo heslem</p>
+        <form class="adm-card form" method="post" action="/admin/prihlaseni/">
+          <input type="hidden" name="akce" value="heslo">
+          <div class="field">
+            <label for="adm-email2">E-mail</label>
+            <input class="input" id="adm-email2" name="email" type="email" autocomplete="username" required value={emailValue}>
+          </div>
+          <div class="field">
+            <label for="adm-heslo">Heslo</label>
+            <input class="input" id="adm-heslo" name="heslo" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="btn btn--ghost btn--block" type="submit">Přihlásit heslem</button>
+        </form>
+      </>
+    )}
+  </div>
+</Admin>

@@ -1,9 +1,9 @@
 /** Reálná DB: Neon (HTTP driver) + Drizzle ORM. */
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
-import { and, asc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
-import { inquiries, inquiryEvents, inquiryPhotos, rateLimits } from "./schema";
-import type { Db, EventKind, InquiryRecord, InquiryStatus, NewInquiry, NewPhoto } from "../ports";
+import { and, asc, desc, eq, gt, inArray, isNull, lt, sql, type SQL } from "drizzle-orm";
+import { adminLoginTokens, inquiries, inquiryEvents, inquiryPhotos, rateLimits } from "./schema";
+import type { Db, EventKind, InquiryListQuery, InquiryPatch, InquiryRecord, InquiryStatus, NewInquiry, NewPhoto } from "../ports";
 
 type Row = typeof inquiries.$inferSelect;
 
@@ -76,13 +76,72 @@ export function createDrizzleDb(databaseUrl: string): Db {
       return rows.map((e) => ({ inquiryId: e.inquiryId, at: e.at, kind: e.kind as EventKind, payload: e.payload }));
     },
 
-    async updateStatus(id: string, status: InquiryStatus, retentionUntil: Date) {
-      const [row] = await db.select({ status: inquiries.status }).from(inquiries).where(eq(inquiries.id, id)).limit(1);
-      if (!row) return;
-      await db.batch([
-        db.update(inquiries).set({ status, retentionUntil }).where(eq(inquiries.id, id)),
-        db.insert(inquiryEvents).values({ inquiryId: id, kind: "status_changed", payload: { from: row.status, to: status } }),
+    async listInquiries(q: InquiryListQuery) {
+      const where: SQL | undefined = q.status
+        ? and(isNull(inquiries.deletedAt), eq(inquiries.status, q.status))
+        : isNull(inquiries.deletedAt);
+      const photoCount = sql<number>`(select count(*)::int from ${inquiryPhotos} p where p.inquiry_id = ${inquiries.id})`;
+      const lastOwnerMail = sql<string | null>`(select e.kind from ${inquiryEvents} e where e.inquiry_id = ${inquiries.id} and e.kind like 'mail_owner_%' order by e.id desc limit 1)`;
+      const [rows, [cnt]] = await Promise.all([
+        db.select({
+          id: inquiries.id, createdAt: inquiries.createdAt, status: inquiries.status, type: inquiries.type,
+          address: inquiries.address, name: inquiries.name, contact: inquiries.contact, contactKind: inquiries.contactKind,
+          photoCount, lastOwnerMail,
+        }).from(inquiries).where(where).orderBy(desc(inquiries.createdAt)).limit(q.limit).offset(q.offset),
+        db.select({ n: sql<number>`count(*)::int` }).from(inquiries).where(where),
       ]);
+      return {
+        items: rows.map(({ lastOwnerMail: last, ...r }) => ({
+          ...r, type: (r.type as InquiryRecord["type"]) ?? null, photoCount: Number(r.photoCount), mailFailed: last === "mail_owner_failed",
+        })),
+        total: Number(cnt?.n ?? 0),
+      };
+    },
+
+    async countByStatus() {
+      const rows = await db.select({ status: inquiries.status, n: sql<number>`count(*)::int` })
+        .from(inquiries).where(isNull(inquiries.deletedAt)).groupBy(inquiries.status);
+      const out: Record<InquiryStatus, number> = { nova: 0, naceneno: 0, termin: 0, hotovo: 0, zruseno: 0 };
+      for (const r of rows) out[r.status] = Number(r.n);
+      return out;
+    },
+
+    async patchInquiry(id: string, patch: InquiryPatch, author: string) {
+      const [row] = await db.select({ status: inquiries.status, priceNote: inquiries.priceNote, scheduledAt: inquiries.scheduledAt })
+        .from(inquiries).where(eq(inquiries.id, id)).limit(1);
+      if (!row) return;
+      const set: Partial<typeof inquiries.$inferInsert> = {};
+      const events: (typeof inquiryEvents.$inferInsert)[] = [];
+      if (patch.status && patch.status !== row.status) {
+        set.status = patch.status;
+        events.push({ inquiryId: id, kind: "status_changed", payload: { from: row.status, to: patch.status, by: author } });
+      }
+      if (patch.retentionUntil) set.retentionUntil = patch.retentionUntil;
+      const fields: string[] = [];
+      if (patch.priceNote !== undefined && patch.priceNote !== row.priceNote) { set.priceNote = patch.priceNote; fields.push("price_note"); }
+      if (patch.scheduledAt !== undefined && (patch.scheduledAt?.getTime() ?? null) !== (row.scheduledAt?.getTime() ?? null)) {
+        set.scheduledAt = patch.scheduledAt; fields.push("scheduled_at");
+      }
+      if (fields.length) events.push({ inquiryId: id, kind: "updated", payload: { fields, by: author } });
+      if (!Object.keys(set).length) return;
+      const update = db.update(inquiries).set(set).where(eq(inquiries.id, id));
+      if (events.length) await db.batch([update, db.insert(inquiryEvents).values(events)]);
+      else await update;
+    },
+
+    async createLoginToken(tokenHash: string, email: string, expiresAt: Date, now: Date) {
+      await db.insert(adminLoginTokens).values({ tokenHash, email, expiresAt, createdAt: now });
+    },
+
+    async consumeLoginToken(tokenHash: string, now: Date) {
+      const [row] = await db.update(adminLoginTokens).set({ usedAt: now })
+        .where(and(eq(adminLoginTokens.tokenHash, tokenHash), isNull(adminLoginTokens.usedAt), gt(adminLoginTokens.expiresAt, now)))
+        .returning({ email: adminLoginTokens.email });
+      return row?.email ?? null;
+    },
+
+    async pruneLoginTokens(before: Date) {
+      await db.delete(adminLoginTokens).where(lt(adminLoginTokens.expiresAt, before));
     },
 
     async findExpired(now: Date, limit: number) {

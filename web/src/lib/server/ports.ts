@@ -11,6 +11,8 @@ export type EventKind =
   | "mail_owner_sent" | "mail_owner_failed"
   | "mail_customer_sent" | "mail_customer_failed"
   | "status_changed"
+  | "updated"
+  | "reply_sent" | "reply_failed"
   | "deleted_by_retention";
 
 export interface NewInquiry {
@@ -45,6 +47,30 @@ export interface InquiryRecord extends Omit<NewInquiry, "address" | "name" | "co
   photos: NewPhoto[];
 }
 
+export interface InquirySummary {
+  id: string;
+  createdAt: Date;
+  status: InquiryStatus;
+  type: InquiryRecord["type"];
+  address: string | null;
+  name: string | null;
+  contact: string | null;
+  contactKind: ContactKind | null;
+  photoCount: number;
+  /** poslední událost mail_owner_* skončila chybou */
+  mailFailed: boolean;
+}
+
+export interface InquiryListQuery { status?: InquiryStatus; limit: number; offset: number }
+
+/** Změny z administrace; undefined = beze změny. */
+export interface InquiryPatch {
+  status?: InquiryStatus;
+  retentionUntil?: Date;
+  priceNote?: string | null;
+  scheduledAt?: Date | null;
+}
+
 export interface InquiryEvent { inquiryId: string; at: Date; kind: EventKind; payload: unknown }
 
 export interface InquiryRepo {
@@ -53,8 +79,6 @@ export interface InquiryRepo {
   addEvent(inquiryId: string, kind: EventKind, payload?: unknown): Promise<void>;
   getInquiry(id: string): Promise<InquiryRecord | null>;
   listEvents(inquiryId: string): Promise<InquiryEvent[]>;
-  /** Změna stavu včetně přepočtu retence (pro budoucí administraci). */
-  updateStatus(id: string, status: InquiryStatus, retentionUntil: Date): Promise<void>;
   /** Poptávky s prošlou retencí, které ještě nejsou anonymizované. */
   findExpired(now: Date, limit: number): Promise<InquiryRecord[]>;
   /** Smaže řádky fotek a vynuluje osobní údaje; nastaví deleted_at. */
@@ -63,13 +87,26 @@ export interface InquiryRepo {
   knownPhotoPathnames(pathnames: string[]): Promise<Set<string>>;
 }
 
+export interface AdminRepo {
+  /** Neanonymizované poptávky, nejnovější nahoře. */
+  listInquiries(q: InquiryListQuery): Promise<{ items: InquirySummary[]; total: number }>;
+  /** Počty neanonymizovaných poptávek podle stavu. */
+  countByStatus(): Promise<Record<InquiryStatus, number>>;
+  /** Uloží změny a zapíše události (status_changed / updated) s autorem. */
+  patchInquiry(id: string, patch: InquiryPatch, author: string): Promise<void>;
+  createLoginToken(tokenHash: string, email: string, expiresAt: Date, now: Date): Promise<void>;
+  /** Jednorázově spotřebuje platný token; vrací e-mail, nebo null. */
+  consumeLoginToken(tokenHash: string, now: Date): Promise<string | null>;
+  pruneLoginTokens(before: Date): Promise<void>;
+}
+
 export interface RateLimiter {
   /** Zvýší čítač pro klíč v okně a vrátí nový stav. */
   hit(key: string, windowStart: Date): Promise<number>;
   prune(before: Date): Promise<void>;
 }
 
-export interface Db extends InquiryRepo, RateLimiter {}
+export interface Db extends InquiryRepo, AdminRepo, RateLimiter {}
 
 export interface StoredObject { pathname: string; size: number; contentType: string; uploadedAt: Date }
 
@@ -88,7 +125,7 @@ export interface MailMessage {
   text: string;
   replyTo?: string;
   /** k rozlišení v auditu a v testech */
-  tag: "owner" | "customer";
+  tag: "owner" | "customer" | "admin_login" | "reply";
 }
 
 export interface Mailer {

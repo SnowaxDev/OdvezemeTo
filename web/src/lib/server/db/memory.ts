@@ -1,5 +1,7 @@
 /** Paměťová DB pro MOCK režim a testy – stejné rozhraní jako reálná (Drizzle). */
-import type { Db, EventKind, InquiryEvent, InquiryRecord, InquiryStatus, NewInquiry, NewPhoto } from "../ports";
+import type { Db, EventKind, InquiryEvent, InquiryListQuery, InquiryPatch, InquiryRecord, InquiryStatus, InquirySummary, NewInquiry, NewPhoto } from "../ports";
+
+const STATUSES: InquiryStatus[] = ["nova", "naceneno", "termin", "hotovo", "zruseno"];
 
 export class MemoryDb implements Db {
   inquiries = new Map<string, InquiryRecord>();
@@ -36,13 +38,58 @@ export class MemoryDb implements Db {
     return this.events.filter((e) => e.inquiryId === inquiryId);
   }
 
-  async updateStatus(id: string, status: InquiryStatus, retentionUntil: Date) {
+  async listInquiries(q: InquiryListQuery) {
+    const all = [...this.inquiries.values()]
+      .filter((r) => !r.deletedAt && (!q.status || r.status === q.status))
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    const items: InquirySummary[] = all.slice(q.offset, q.offset + q.limit).map((r) => {
+      const lastOwner = this.events.filter((e) => e.inquiryId === r.id && e.kind.startsWith("mail_owner_")).at(-1);
+      return {
+        id: r.id, createdAt: r.createdAt, status: r.status, type: r.type, address: r.address, name: r.name,
+        contact: r.contact, contactKind: r.contactKind, photoCount: r.photos.length, mailFailed: lastOwner?.kind === "mail_owner_failed",
+      };
+    });
+    return { items: structuredClone(items), total: all.length };
+  }
+
+  async countByStatus() {
+    const out = Object.fromEntries(STATUSES.map((s) => [s, 0])) as Record<InquiryStatus, number>;
+    for (const r of this.inquiries.values()) if (!r.deletedAt) out[r.status]++;
+    return out;
+  }
+
+  async patchInquiry(id: string, patch: InquiryPatch, author: string) {
     const r = this.inquiries.get(id);
     if (!r) return;
-    const from = r.status;
-    r.status = status;
-    r.retentionUntil = retentionUntil;
-    this.events.push({ inquiryId: id, at: new Date(), kind: "status_changed", payload: { from, to: status } });
+    const now = new Date();
+    if (patch.status && patch.status !== r.status) {
+      this.events.push({ inquiryId: id, at: now, kind: "status_changed", payload: { from: r.status, to: patch.status, by: author } });
+      r.status = patch.status;
+    }
+    if (patch.retentionUntil) r.retentionUntil = patch.retentionUntil;
+    const fields: string[] = [];
+    if (patch.priceNote !== undefined && patch.priceNote !== r.priceNote) { r.priceNote = patch.priceNote; fields.push("price_note"); }
+    if (patch.scheduledAt !== undefined && (patch.scheduledAt?.getTime() ?? null) !== (r.scheduledAt?.getTime() ?? null)) {
+      r.scheduledAt = patch.scheduledAt; fields.push("scheduled_at");
+    }
+    if (fields.length) this.events.push({ inquiryId: id, at: now, kind: "updated", payload: { fields, by: author } });
+  }
+
+  loginTokens = new Map<string, { email: string; expiresAt: Date; usedAt: Date | null; createdAt: Date }>();
+
+  async createLoginToken(tokenHash: string, email: string, expiresAt: Date, now: Date) {
+    this.loginTokens.set(tokenHash, { email, expiresAt, usedAt: null, createdAt: now });
+  }
+
+  async consumeLoginToken(tokenHash: string, now: Date) {
+    const t = this.loginTokens.get(tokenHash);
+    if (!t || t.usedAt || t.expiresAt.getTime() <= now.getTime()) return null;
+    t.usedAt = now;
+    return t.email;
+  }
+
+  async pruneLoginTokens(before: Date) {
+    for (const [k, t] of this.loginTokens) if (t.expiresAt.getTime() < before.getTime()) this.loginTokens.delete(k);
   }
 
   async findExpired(now: Date, limit: number) {

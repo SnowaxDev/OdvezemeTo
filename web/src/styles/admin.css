@@ -1,0 +1,97 @@
+/* OdvezemeTo.cz — administrace poptávek. Jen proměnné z tokens.css, žádné nové barvy. */
+
+.adm { background: var(--paper); font-size: 1rem; }
+.adm h1 { font-size: var(--t-2xl); font-weight: 900; }
+.adm h2 { font-size: var(--t-xl); font-weight: 800; }
+.adm-main { padding-block: var(--s4) var(--s7); display: grid; gap: var(--s4); }
+
+/* horní lišta */
+.adm-bar { background: var(--ink); color: var(--white); }
+.adm-bar__in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s1) var(--s2); min-height: 64px; padding-block: var(--s1); }
+.adm-logo { color: var(--white); text-decoration: none; font-family: var(--f-head); font-weight: 900; font-size: 1.125rem; }
+.adm-logo span { color: var(--air); }
+.adm-logo small { display: inline-block; margin-left: 6px; font-weight: 700; font-size: var(--t-xs); color: var(--air-dim); letter-spacing: .08em; text-transform: uppercase; }
+.adm-logo:hover { color: var(--white); }
+.adm-bar__out { display: flex; align-items: center; gap: var(--s2); min-width: 0; }
+.adm-bar__who { font-size: var(--t-xs); color: var(--air-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40vw; }
+.adm-bar :focus-visible { outline-color: var(--air); }
+
+/* hlášky */
+.adm-flash { padding: var(--s2) var(--s3); border-radius: var(--r-card); border: 2px solid var(--ink); background: var(--white); font-weight: 600; display: grid; gap: var(--s2); justify-items: start; }
+.adm-flash--ok { border-color: var(--violet); box-shadow: inset 6px 0 0 var(--violet); }
+.adm-flash--err { border-color: var(--error); box-shadow: inset 6px 0 0 var(--error); color: var(--ink); }
+
+/* filtr stavů */
+.adm-filter { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+.adm-filter a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 14px;
+  border: 2px solid var(--field); border-radius: var(--r-btn); background: var(--white);
+  font-family: var(--f-head); font-weight: 700; font-size: var(--t-sm); color: var(--ink); text-decoration: none;
+}
+.adm-filter a:hover { border-color: var(--ink); }
+.adm-filter a[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: var(--white); box-shadow: var(--shift-sm) var(--violet); }
+.adm-filter .n { font-variant-numeric: tabular-nums; font-weight: 800; color: inherit; opacity: .75; }
+
+/* seznam poptávek (karty, na širokém displeji řádky) */
+.adm-list { list-style: none; padding: 0; display: grid; gap: var(--s2); }
+.adm-item {
+  display: grid; gap: 4px 16px; grid-template-columns: minmax(0, 1fr) auto; align-items: start;
+  padding: var(--s2) var(--s3); background: var(--white); border: 2px solid var(--line); border-radius: var(--r-card);
+  color: var(--ink); text-decoration: none;
+}
+.adm-item:hover { border-color: var(--ink); color: var(--ink); }
+.adm-item__name { font-family: var(--f-head); font-weight: 800; font-size: 1.0625rem; overflow-wrap: anywhere; }
+.adm-item__meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--t-sm); color: var(--muted); }
+.adm-item__meta span { overflow-wrap: anywhere; }
+.adm-empty { padding: var(--s4); background: var(--white); border: 2px dashed var(--field); border-radius: var(--r-card); color: var(--muted); }
+
+/* štítky */
+.adm-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--r-chip);
+  font-family: var(--f-head); font-size: .75rem; font-weight: 800; letter-spacing: .04em; white-space: nowrap;
+  background: var(--violet-wash); color: var(--violet-deep); border: 1.5px solid transparent;
+}
+.adm-badge--nova { background: var(--violet); color: var(--white); }
+.adm-badge--naceneno { background: var(--air); color: var(--ink); }
+.adm-badge--termin { background: var(--ink); color: var(--white); }
+.adm-badge--hotovo { background: var(--white); color: var(--ink); border-color: var(--ink); }
+.adm-badge--zruseno { background: var(--clutter-wash); color: var(--muted); }
+.adm-badge--err { background: var(--white); color: var(--error); border-color: var(--error); }
+.adm-badges { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+
+/* stránkování */
+.adm-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2); font-size: var(--t-sm); color: var(--muted); }
+
+/* detail */
+.adm-back { font-weight: 700; font-size: var(--t-sm); }
+.adm-head { display: grid; gap: var(--s1); }
+.adm-grid { display: grid; gap: var(--s4); }
+@media (min-width: 960px) { .adm-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
+.adm-card { background: var(--white); border: 2px solid var(--ink); border-radius: var(--r-card); padding: clamp(var(--s2), 3vw, var(--s4)); display: grid; gap: var(--s3); min-width: 0; }
+.adm-dl { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 8px 16px; }
+.adm-dl dt { color: var(--muted); font-size: var(--t-sm); }
+.adm-dl dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+@media (max-width: 479px) { .adm-dl { grid-template-columns: 1fr; gap: 2px; } .adm-dl dd { margin-bottom: 8px; } }
+.adm-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+.adm-gallery { list-style: none; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr)); }
+.adm-gallery a { display: block; border-radius: 12px 3px 12px 12px; overflow: hidden; border: 2px solid var(--line); background: var(--violet-wash); aspect-ratio: 4 / 3; }
+.adm-gallery a:hover { border-color: var(--violet); }
+.adm-gallery img { width: 100%; height: 100%; object-fit: cover; }
+
+.adm-log { list-style: none; padding: 0; display: grid; gap: var(--s2); border-left: 3px solid var(--line); padding-left: var(--s2); }
+.adm-log time { display: block; font-size: var(--t-xs); color: var(--muted); }
+.adm-log details { margin-top: 4px; }
+.adm-log summary { cursor: pointer; font-size: var(--t-sm); color: var(--violet-deep); font-weight: 700; }
+.adm-log pre { white-space: pre-wrap; font: inherit; font-size: var(--t-sm); background: var(--paper); padding: var(--s1) var(--s2); border-radius: 8px; margin-top: 4px; overflow-wrap: anywhere; }
+.adm-log__err { color: var(--error); }
+
+.adm .select { appearance: auto; }
+.adm .textarea--reply { min-height: 320px; font-size: 1rem; line-height: 1.55; }
+.adm-note { font-size: var(--t-sm); color: var(--muted); }
+
+/* přihlášení */
+.adm-login { max-width: 480px; width: 100%; margin-inline: auto; display: grid; gap: var(--s4); }
+.adm-login .adm-card { box-shadow: var(--shift) var(--violet); }
+.adm-or { display: flex; align-items: center; gap: var(--s2); color: var(--muted); font-size: var(--t-sm); }
+.adm-or::before, .adm-or::after { content: ""; flex: 1; height: 2px; background: var(--line); }

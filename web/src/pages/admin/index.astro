@@ -1,0 +1,75 @@
+---
+/** Přehled poptávek: nejnovější nahoře, filtr podle stavu, stránkování. */
+import Admin from "../../layouts/Admin.astro";
+import { getServices } from "../../lib/server/services";
+import { PAGE_SIZE, STATUSES, STATUS_LABELS, fmtPrague, isStatus } from "../../lib/server/admin/inquiries";
+import { guessTown, typeLabel } from "../../lib/server/mail/templates";
+
+export const prerender = false;
+
+const services = (await getServices())!;
+const stavParam = Astro.url.searchParams.get("stav");
+const status = isStatus(stavParam) ? stavParam : undefined;
+const page = Math.max(1, Math.min(10_000, Number(Astro.url.searchParams.get("strana")) || 1));
+const [counts, { items, total }] = await Promise.all([
+  services.db.countByStatus(),
+  services.db.listInquiries({ status, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+]);
+const all = Object.values(counts).reduce((a, b) => a + b, 0);
+const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+const href = (s: string | undefined, p = 1) => {
+  const q = new URLSearchParams();
+  if (s) q.set("stav", s);
+  if (p > 1) q.set("strana", String(p));
+  const qs = q.toString();
+  return `/admin/${qs ? `?${qs}` : ""}`;
+};
+---
+<Admin title="Poptávky">
+  <div class="adm-head">
+    <p class="eyebrow">Administrace</p>
+    <h1>Poptávky</h1>
+  </div>
+
+  <nav aria-label="Filtr podle stavu">
+    <ul class="adm-filter">
+      <li><a href={href(undefined)} aria-current={!status ? "page" : undefined}>Vše <span class="n">{all}</span></a></li>
+      {STATUSES.map((s) => (
+        <li><a href={href(s)} aria-current={status === s ? "page" : undefined}>{STATUS_LABELS[s]} <span class="n">{counts[s]}</span></a></li>
+      ))}
+    </ul>
+  </nav>
+
+  {items.length === 0 ? (
+    <p class="adm-empty">{status ? `Žádné poptávky ve stavu „${STATUS_LABELS[status]}“.` : "Zatím žádné poptávky."}</p>
+  ) : (
+    <ul class="adm-list">
+      {items.map((q) => (
+        <li>
+          <a class="adm-item" href={`/admin/poptavka/${q.id}/`}>
+            <span class="adm-item__name">{q.name ?? "–"} · {q.address ? guessTown(q.address) : "–"}</span>
+            <span class="adm-badges">
+              <span class={`adm-badge adm-badge--${q.status}`}>{STATUS_LABELS[q.status]}</span>
+              {q.mailFailed && <span class="adm-badge adm-badge--err">mail selhal</span>}
+            </span>
+            <span class="adm-item__meta">
+              <span><time datetime={new Date(q.createdAt).toISOString()}>{fmtPrague(q.createdAt)}</time></span>
+              <span>{typeLabel(q.type)}</span>
+              <span>{q.contact ?? "–"}</span>
+              <span>Fotek: {q.photoCount}</span>
+              {q.address && <span>{q.address}</span>}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )}
+
+  {pages > 1 && (
+    <nav class="adm-pager" aria-label="Stránkování">
+      {page > 1 ? <a class="btn btn--sm btn--ghost" href={href(status, page - 1)} rel="prev">← Novější</a> : <span />}
+      <span>Strana {page} z {pages}</span>
+      {page < pages ? <a class="btn btn--sm btn--ghost" href={href(status, page + 1)} rel="next">Starší →</a> : <span />}
+    </nav>
+  )}
+</Admin>

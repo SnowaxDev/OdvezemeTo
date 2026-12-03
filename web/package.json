@@ -15,7 +15,8 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "vercel-build": "node scripts/migrate.mjs && astro build"
+    "vercel-build": "node scripts/migrate.mjs && astro build",
+    "admin:hash-password": "node scripts/admin-hash-password.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

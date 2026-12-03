@@ -139,3 +139,24 @@ ${summary.map(([k, v]) => `<tr><td style="padding:8px 12px;color:${C.muted};font
   ].join("\n");
   return { subject, html: layout(subject, inner, paras[0]), text };
 }
+
+/* ---------- administrace ---------- */
+
+export function magicLinkMail(url: string) {
+  const subject = "Přihlášení do administrace OdvezemeTo.cz";
+  const inner = `<h1 style="font-family:Montserrat,'Segoe UI',Arial,sans-serif;font-size:22px;line-height:1.25;margin:0 0 16px">${esc(subject)}</h1>
+<p style="margin:0 0 16px">Pro přihlášení klikněte na tlačítko. Odkaz platí 15 minut a jde použít jen jednou.</p>
+<p style="margin:0 0 16px"><a href="${esc(url)}" style="display:inline-block;background:${C.violet};color:${C.white};text-decoration:none;font-weight:700;padding:12px 20px;border-radius:12px 3px 12px 12px">Přihlásit se</a></p>
+<p style="color:${C.muted};font-size:13px;margin:0">Pokud jste o přihlášení nežádali, e-mail ignorujte.<br><a href="${esc(url)}" style="color:${C.link};word-break:break-all">${esc(url)}</a></p>`;
+  const text = [subject, "", "Pro přihlášení otevřete odkaz (platí 15 minut, jen jednou):", url, "",
+    "Pokud jste o přihlášení nežádali, e-mail ignorujte.", "", "--", FOOTER].join("\n");
+  return { subject, html: layout(subject, inner, "Odkaz pro přihlášení platí 15 minut."), text };
+}
+
+/** Odpověď zákazníkovi s cenou – text píše majitel v administraci. */
+export function replyMail(body: string) {
+  const subject = "Cena za vyklizení – OdvezemeTo.cz";
+  const paras = body.trim().split(/\n{2,}/).map((p) => `<p style="margin:0 0 12px">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+  const text = `${body.trim()}\n\n--\n${FOOTER}`;
+  return { subject, html: layout(subject, paras, body.trim().split("\n").find((l) => l.trim() && !/^Dobrý den/.test(l)) ?? subject), text };
+}

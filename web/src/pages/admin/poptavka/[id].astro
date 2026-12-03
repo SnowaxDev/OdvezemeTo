@@ -1,0 +1,178 @@
+---
+/** Detail poptávky: údaje, fotky, audit, změna stavu/ceny/termínu a odpověď zákazníkovi s cenou. */
+import Admin from "../../../layouts/Admin.astro";
+import { getServices } from "../../../lib/server/services";
+import {
+  STATUSES, STATUS_LABELS, dateToPragueLocal, defaultReplyText, eventLabel, fmtPrague, isInquiryId,
+  saveInquiryChanges, sendReply, setInquiryStatus, LIMITS,
+} from "../../../lib/server/admin/inquiries";
+import { signPhotoPath } from "../../../lib/server/security";
+import { typeLabel } from "../../../lib/server/mail/templates";
+
+export const prerender = false;
+
+const services = (await getServices())!;
+const author = Astro.locals.admin!.email;
+const id = Astro.params.id ?? "";
+const notFound = () => new Response("Poptávka nenalezena.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+if (!isInquiryId(id)) return notFound();
+
+let error = "";
+let replyDraft: string | null = null;
+let formDraft: { status?: string; priceNote?: string; scheduledAt?: string } | null = null;
+const self = `/admin/poptavka/${id}/`;
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData().catch(() => new FormData());
+  const akce = form.get("akce");
+  if (akce === "ulozit") {
+    const input = { status: form.get("stav"), priceNote: form.get("cena"), scheduledAt: form.get("termin") };
+    const r = await saveInquiryChanges(services, id, input, author);
+    if (r.ok) return Astro.redirect(`${self}?ulozeno=1`, 303);
+    error = r.error;
+    formDraft = { status: String(input.status ?? ""), priceNote: String(input.priceNote ?? ""), scheduledAt: String(input.scheduledAt ?? "") };
+  } else if (akce === "odpoved") {
+    const r = await sendReply(services, id, form.get("text"), author);
+    if (r.ok) return Astro.redirect(`${self}?odeslano=1`, 303);
+    error = r.error; replyDraft = String(form.get("text") ?? "");
+  } else if (akce === "naceneno") {
+    const r = await setInquiryStatus(services, id, "naceneno", author);
+    if (r.ok) return Astro.redirect(`${self}?ulozeno=1`, 303);
+    error = r.error;
+  }
+}
+
+const inq = await services.db.getInquiry(id);
+if (!inq || inq.deletedAt) return notFound();
+const events = await services.db.listEvents(id);
+const now = services.now();
+const photos = inq.photos.map((p, i) => ({
+  ...p, n: i + 1, href: signPhotoPath(p.blobPathname, services.config.photoLinkSecret, now, 1),
+}));
+const saved = Astro.url.searchParams.has("ulozeno");
+const sent = Astro.url.searchParams.has("odeslano");
+const telHref = inq.contactKind === "phone" && inq.contact ? `tel:${inq.contact.replace(/\s/g, "")}` : "";
+const smsHref = telHref ? telHref.replace("tel:", "sms:") : "";
+const curStatus = formDraft?.status ?? inq.status;
+const replied = events.some((e) => e.kind === "reply_sent");
+---
+<Admin title={`Poptávka – ${inq.name ?? ""}`}>
+  <p><a class="adm-back" href="/admin/">← Všechny poptávky</a></p>
+  <div class="adm-head">
+    <p class="eyebrow">Poptávka · {fmtPrague(inq.createdAt)}</p>
+    <h1>{inq.name}</h1>
+    <p class="adm-badges" style="justify-content:flex-start">
+      <span class={`adm-badge adm-badge--${inq.status}`}>{STATUS_LABELS[inq.status]}</span>
+      {replied && <span class="adm-badge">odpověď odeslána</span>}
+    </p>
+  </div>
+
+  {saved && <p class="adm-flash adm-flash--ok" role="status">Uloženo.</p>}
+  {sent && (
+    <div class="adm-flash adm-flash--ok" role="status">
+      <p>Odpověď zákazníkovi odeslána.</p>
+      {inq.status === "nova" && (
+        <form method="post" action={self}>
+          <input type="hidden" name="akce" value="naceneno">
+          <button class="btn btn--sm" type="submit">Přepnout stav na Naceněno</button>
+        </form>
+      )}
+    </div>
+  )}
+  {error && <p class="adm-flash adm-flash--err" role="alert">{error}</p>}
+
+  <div class="adm-grid">
+    <div class="adm-main" style="padding:0">
+      <section class="adm-card" aria-labelledby="h-udaje">
+        <h2 id="h-udaje">Údaje</h2>
+        <dl class="adm-dl">
+          <dt>Typ</dt><dd>{typeLabel(inq.type)}</dd>
+          <dt>Adresa</dt><dd>{inq.address}</dd>
+          <dt>Patro a výtah</dt><dd>{inq.floor || "–"}</dd>
+          <dt>Jméno</dt><dd>{inq.name}</dd>
+          <dt>Kontakt</dt>
+          <dd>{inq.contactKind === "email" ? <a href={`mailto:${inq.contact}`}>{inq.contact}</a> : <a href={telHref}>{inq.contact}</a>}</dd>
+          <dt>Poznámka</dt><dd>{inq.note || "–"}</dd>
+          <dt>Odesláno ze stránky</dt><dd>{inq.sourcePage || "–"}</dd>
+          <dt>Souhlas</dt><dd>{fmtPrague(inq.consentAt)} (verze {inq.consentTextVersion})</dd>
+          <dt>Uchováváme do</dt><dd>{fmtPrague(inq.retentionUntil, { dateStyle: "long" })}</dd>
+        </dl>
+      </section>
+
+      <section class="adm-card" aria-labelledby="h-fotky">
+        <h2 id="h-fotky">Fotky ({photos.length})</h2>
+        {photos.length ? (
+          <ul class="adm-gallery">
+            {photos.map((p) => (
+              <li><a href={p.href} target="_blank" rel="noopener"><img src={p.href} alt={`Fotka ${p.n}`} loading="lazy" decoding="async" width={p.width ?? 400} height={p.height ?? 300}></a></li>
+            ))}
+          </ul>
+        ) : <p class="adm-note">Zákazník neposlal žádné fotky.</p>}
+      </section>
+
+      <section class="adm-card" aria-labelledby="h-log">
+        <h2 id="h-log">Historie</h2>
+        <ol class="adm-log">
+          {events.map((e) => {
+            const l = eventLabel(e);
+            const isErr = e.kind.endsWith("_failed");
+            return (
+              <li>
+                <time datetime={new Date(e.at).toISOString()}>{fmtPrague(e.at)}</time>
+                <span class={isErr ? "adm-log__err" : undefined}>{l.title}</span>
+                {l.detail && <details><summary>{e.kind === "reply_sent" ? "Text odpovědi" : "Podrobnosti"}</summary><pre>{l.detail}</pre></details>}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+    </div>
+
+    <div class="adm-main" style="padding:0">
+      <section class="adm-card" aria-labelledby="h-stav">
+        <h2 id="h-stav">Stav a nacenění</h2>
+        <form class="form" method="post" action={self}>
+          <input type="hidden" name="akce" value="ulozit">
+          <div class="field">
+            <label for="f-stav">Stav</label>
+            <select class="select" id="f-stav" name="stav">
+              {STATUSES.map((s) => <option value={s} selected={curStatus === s}>{STATUS_LABELS[s]}</option>)}
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-cena">Poznámka k ceně <span class="opt">(interní)</span></label>
+            <textarea class="textarea" id="f-cena" name="cena" maxlength={LIMITS.priceNote} placeholder="Co a za kolik jsme nacenili">{formDraft?.priceNote ?? inq.priceNote ?? ""}</textarea>
+          </div>
+          <div class="field">
+            <label for="f-termin">Termín <span class="opt">(čas v ČR)</span></label>
+            <input class="input" id="f-termin" name="termin" type="datetime-local" value={formDraft?.scheduledAt ?? dateToPragueLocal(inq.scheduledAt)}>
+          </div>
+          <button class="btn btn--block" type="submit">Uložit</button>
+        </form>
+      </section>
+
+      <section class="adm-card" aria-labelledby="h-odpoved">
+        <h2 id="h-odpoved">Odpověď zákazníkovi</h2>
+        {inq.contactKind === "email" ? (
+          <form class="form" method="post" action={self}>
+            <input type="hidden" name="akce" value="odpoved">
+            <p class="adm-note">Pošle se na <strong>{inq.contact}</strong> z adresy webu, odpovědi zákazníka přijdou na e-mail majitele. Doplňte cenu a termín místo „…“.</p>
+            <div class="field">
+              <label for="f-text">Text e-mailu</label>
+              <textarea class="textarea textarea--reply" id="f-text" name="text" maxlength={LIMITS.reply} required>{replyDraft ?? defaultReplyText(inq)}</textarea>
+            </div>
+            <button class="btn btn--block" type="submit">Odeslat odpověď <span class="arr" aria-hidden="true">→</span></button>
+          </form>
+        ) : (
+          <div class="form">
+            <p>Zákazník nechal telefon. Zavolejte nebo napište SMS.</p>
+            <div class="adm-actions">
+              <a class="btn" href={telHref}>Zavolat {inq.contact}</a>
+              <a class="btn btn--ghost" href={smsHref}>Napsat SMS</a>
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  </div>
+</Admin>

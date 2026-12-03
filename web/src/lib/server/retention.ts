@@ -80,12 +80,13 @@ export async function runRetention(
     cursor = next;
   }
 
-  /* 3) staré záznamy rate limitu */
+  /* 3) staré záznamy rate limitu a prošlé přihlašovací odkazy do administrace */
   try {
     await db.prune(new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000));
+    await db.pruneLoginTokens(new Date(now.getTime() - 24 * 60 * 60 * 1000));
   } catch (err) {
     result.errors++;
-    log("[retence] čištění rate limitů selhalo", err);
+    log("[retence] čištění rate limitů a přihlašovacích odkazů selhalo", err);
   }
 
   return result;

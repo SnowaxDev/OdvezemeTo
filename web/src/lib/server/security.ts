@@ -18,12 +18,16 @@ export function safeEqual(a: string, b: string): boolean {
 export const RATE_LIMITS = {
   poptavka: { limit: 5, windowMs: 60 * 60 * 1000 },
   upload: { limit: 30, windowMs: 60 * 60 * 1000 },
+  /** žádosti o přihlášení do administrace (magic link i heslo) – zvlášť podle IP a podle e-mailu */
+  admin_login_ip: { limit: 5, windowMs: 60 * 60 * 1000 },
+  admin_login_email: { limit: 5, windowMs: 60 * 60 * 1000 },
 } as const;
 
 export async function checkRateLimit(
-  db: RateLimiter, bucket: keyof typeof RATE_LIMITS, ipHash: string, now = new Date(),
+  db: RateLimiter, bucket: keyof typeof RATE_LIMITS, ipHash: string, now = new Date(), scale = 1,
 ): Promise<{ allowed: boolean; count: number; limit: number }> {
-  const { limit, windowMs } = RATE_LIMITS[bucket];
+  const { windowMs } = RATE_LIMITS[bucket];
+  const limit = RATE_LIMITS[bucket].limit * scale;
   const windowStart = new Date(Math.floor(now.getTime() / windowMs) * windowMs);
   const count = await db.hit(`${bucket}:${ipHash}`, windowStart);
   return { allowed: count <= limit, count, limit };

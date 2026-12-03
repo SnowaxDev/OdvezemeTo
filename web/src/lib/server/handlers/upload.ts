@@ -31,7 +31,7 @@ export function handleUploadInfo(ctx: HandlerCtx): Response {
 
 async function rateLimitUpload(services: Services, ip: string | null) {
   const ipHash = ip ? hashIp(ip, services.config.ipHashSalt) : "neznama-ip";
-  const rl = await checkRateLimit(services.db, "upload", ipHash, services.now());
+  const rl = await checkRateLimit(services.db, "upload", ipHash, services.now(), services.config.rateLimitScale);
   if (!rl.allowed) throw new UploadRejected(429, "rate");
 }
 

@@ -1,0 +1,51 @@
+---
+/**
+ * Ověření přihlašovacího odkazu. GET jen zobrazí tlačítko (e-mailové klienty odkazy prefetchují),
+ * token se spotřebuje až POSTem.
+ */
+import Admin from "../../layouts/Admin.astro";
+import { getServices } from "../../lib/server/services";
+import { adminReady, consumeMagicLink } from "../../lib/server/admin/auth";
+import { createSessionValue, sessionCookieHeader } from "../../lib/server/admin/session";
+
+export const prerender = false;
+
+const services = (await getServices())!;
+const ready = adminReady(services);
+if (!ready.ok) return new Response("Administrace je dočasně vypnutá.", { status: 503 });
+
+let failed = false;
+let token = Astro.url.searchParams.get("t") ?? "";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData().catch(() => new FormData());
+  token = String(form.get("t") ?? "");
+  const email = await consumeMagicLink(services, token);
+  if (email) {
+    return new Response(null, {
+      status: 303,
+      headers: { location: "/admin/", "set-cookie": sessionCookieHeader(createSessionValue(email, ready.secret, services.now()), Astro.url) },
+    });
+  }
+  failed = true;
+}
+---
+<Admin title="Přihlášení">
+  <div class="adm-login">
+    <div class="adm-head">
+      <p class="eyebrow">Administrace</p>
+      <h1>Přihlášení</h1>
+    </div>
+    {failed || !token ? (
+      <div class="adm-flash adm-flash--err" role="alert">
+        <p>Odkaz už neplatí (platí 15 minut a jde použít jen jednou).</p>
+        <a class="btn btn--sm btn--ghost" href="/admin/prihlaseni/">Poslat nový odkaz</a>
+      </div>
+    ) : (
+      <form class="adm-card form" method="post" action="/admin/overit/">
+        <input type="hidden" name="t" value={token}>
+        <p>Dokončete přihlášení kliknutím na tlačítko.</p>
+        <button class="btn btn--block" type="submit">Přihlásit se</button>
+      </form>
+    )}
+  </div>
+</Admin>

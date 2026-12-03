@@ -1,0 +1,37 @@
+---
+/** Layout administrace: bez veřejné hlavičky/patičky a bez skriptů webu. Stránky jsou SSR (prerender = false). */
+import "../styles/global.css";
+import "../styles/admin.css";
+
+interface Props { title: string }
+const { title } = Astro.props;
+const email = Astro.locals.admin?.email;
+---
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="same-origin">
+<title>{title} – administrace OdvezemeTo.cz</title>
+<link rel="icon" href="/assets/odvezemeto-brand/icon.svg" type="image/svg+xml">
+</head>
+<body class="adm">
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
+<header class="adm-bar">
+  <div class="wrap adm-bar__in">
+    <a class="adm-logo" href="/admin/">Odveze<span>meTo.cz</span> <small>administrace</small></a>
+    {email && (
+      <form class="adm-bar__out" method="post" action="/api/admin/odhlasit">
+        <span class="adm-bar__who">{email}</span>
+        <button class="btn btn--sm btn--light" type="submit">Odhlásit</button>
+      </form>
+    )}
+  </div>
+</header>
+<main id="obsah" tabindex="-1" class="wrap adm-main">
+  <slot />
+</main>
+</body>
+</html>

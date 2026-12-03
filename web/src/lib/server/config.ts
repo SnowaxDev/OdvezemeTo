@@ -27,13 +27,29 @@ export interface AppConfig {
   cronSecret?: string;
   siteUrl?: string;
   turnstile: { siteKey: string; secretKey: string } | null;
+  /** násobič rate limitů – jiný než 1 jen v MOCK režimu (MOCK_RATE_LIMIT_SCALE, kvůli e2e testům) */
+  rateLimitScale: number;
+  admin: AdminConfig;
+}
+
+export interface AdminConfig {
+  /** povolené e-maily adminů (malými písmeny) */
+  emails: string[];
+  /** null = administrace je vypnutá (→ 503) */
+  sessionSecret: string | null;
+  /** volitelné záložní heslo (scrypt$N$r$p$salt$hash) */
+  passwordHash: string | null;
 }
 
 export const ENV_KEYS = [
   "VERCEL_ENV", "MOCK_SERVICES", "SITE_URL", "DATABASE_URL", "BLOB_READ_WRITE_TOKEN", "RESEND_API_KEY",
   "MAIL_FROM", "OWNER_EMAIL", "IP_HASH_SALT", "PHOTO_LINK_SECRET", "CRON_SECRET",
   "TURNSTILE_SITE_KEY", "PUBLIC_TURNSTILE_SITE_KEY", "TURNSTILE_SECRET_KEY",
+  "ADMIN_EMAILS", "SESSION_SECRET", "ADMIN_PASSWORD_HASH", "MOCK_RATE_LIMIT_SCALE",
 ] as const;
+
+export const parseAdminEmails = (raw: string | undefined): string[] =>
+  (raw ?? "").split(",").map((e) => e.trim().toLowerCase()).filter((e) => e.includes("@"));
 
 /**
  * Proměnné prostředí čteme jen z process.env (Vercel runtime) a jen známé klíče.
@@ -69,7 +85,10 @@ export function loadConfig(env: EnvSource): AppConfig {
   const secretKey = g("TURNSTILE_SECRET_KEY");
   const turnstile = siteKey && secretKey ? { siteKey, secretKey } : null;
 
+  const adminEmails = parseAdminEmails(g("ADMIN_EMAILS"));
   const base = {
+    rateLimitScale: 1,
+    admin: { emails: adminEmails, sessionSecret: g("SESSION_SECRET") ?? null, passwordHash: g("ADMIN_PASSWORD_HASH") ?? null } as AdminConfig,
     cronSecret: g("CRON_SECRET"),
     siteUrl: g("SITE_URL")?.replace(/\/$/, ""),
     turnstile,
@@ -102,6 +121,12 @@ export function loadConfig(env: EnvSource): AppConfig {
       ipHashSalt: g("IP_HASH_SALT") ?? "mock-ip-salt",
       photoLinkSecret: g("PHOTO_LINK_SECRET") ?? "mock-photo-secret",
       cronSecret: base.cronSecret ?? "mock-cron-secret",
+      rateLimitScale: Math.max(1, Number(g("MOCK_RATE_LIMIT_SCALE") ?? "1") || 1),
+      admin: {
+        emails: adminEmails.length ? adminEmails : ["admin@example.test"],
+        sessionSecret: base.admin.sessionSecret ?? "mock-session-secret",
+        passwordHash: base.admin.passwordHash,
+      },
     };
   }
   return {

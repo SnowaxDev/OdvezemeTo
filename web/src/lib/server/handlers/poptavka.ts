@@ -96,7 +96,7 @@ async function handleJson(request: Request, services: Services, ip: string | nul
   }
 
   const ipHash = ip ? hashIp(ip, services.config.ipHashSalt) : null;
-  const rl = await checkRateLimit(services.db, "poptavka", ipHash ?? "neznama-ip", services.now());
+  const rl = await checkRateLimit(services.db, "poptavka", ipHash ?? "neznama-ip", services.now(), services.config.rateLimitScale);
   if (!rl.allowed) return tooMany();
 
   /* existence v úložišti + skutečná velikost; fotka nesmí patřit k jiné poptávce */
@@ -163,7 +163,7 @@ async function handleForm(request: Request, services: Services, ip: string | nul
   }
 
   const ipHash = ip ? hashIp(ip, services.config.ipHashSalt) : null;
-  const rl = await checkRateLimit(services.db, "poptavka", ipHash ?? "neznama-ip", services.now());
+  const rl = await checkRateLimit(services.db, "poptavka", ipHash ?? "neznama-ip", services.now(), services.config.rateLimitScale);
   if (!rl.allowed) return redirect(NOJS_REDIRECT.limit);
 
   const photos: NewPhoto[] = [];

@@ -27,7 +27,7 @@ describe("retenční job", () => {
     const orphanNew = await storePhoto(s, "eeeeeeee-0000-4000-8000-000000000001", "9f1c1e2a-1111-4111-8111-111111111111");
     const now = new Date(Date.now() + 13 * 30 * 864e5); // za 13 měsíců
     s.storage.objects.get(orphanNew)!.uploadedAt = new Date(now.getTime() - 3600_000);
-    await s.db.updateStatus(freshId, "hotovo", computeRetentionUntil("hotovo", new Date()));
+    await s.db.patchInquiry(freshId, { status: "hotovo", retentionUntil: computeRetentionUntil("hotovo", new Date()) }, "test");
 
     const r = await runRetention(s, now);
     expect(r).toEqual({ anonymized: 1, photosDeleted: 1, orphansDeleted: 1, errors: 0 });
