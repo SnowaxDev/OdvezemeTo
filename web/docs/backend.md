@@ -120,14 +120,53 @@ npm run db:generate                 # po změně schématu vygeneruje novou migr
 DATABASE_URL=… npm run db:migrate   # aplikuje migrace na Neon
 ```
 
-Tabulky: `inquiries` (stav `nova|naceneno|termin|hotovo|zruseno`), `inquiry_photos`, `inquiry_events` (audit: `created`, `mail_owner_sent/failed`, `mail_customer_sent/failed`, `status_changed`, `deleted_by_retention`), `rate_limits`.
+Tabulky: `admin_login_tokens` (hashe přihlašovacích odkazů), `inquiries` (stav `nova|naceneno|termin|hotovo|zruseno`), `inquiry_photos`, `inquiry_events` (audit: `created`, `mail_owner_sent/failed`, `mail_customer_sent/failed`, `status_changed`, `updated`, `reply_sent/failed`, `deleted_by_retention`), `rate_limits`.
 
 ## Retence (GDPR)
 
 - `retention_until` = vytvoření + 12 měsíců (stavy nova, naceneno, termin, zruseno); při přechodu na `hotovo` přepočítat na okamžik dokončení + 24 měsíců (`computeRetentionUntil()` a `db.updateStatus()` – použije budoucí administrace).
 - `GET /api/cron/retence` (Vercel Cron, denně 3:17 UTC) smaže fotky (blob + řádky) a vynuluje osobní údaje poptávek s prošlou retencí (`deleted_at`), zapíše `deleted_by_retention`.
-- Smaže také osiřelé bloby pod `poptavky/` starší 48 h, ke kterým nevznikla poptávka, a staré záznamy rate limitu.
+- Smaže také osiřelé bloby pod `poptavky/` starší 48 h, ke kterým nevznikla poptávka, staré záznamy rate limitu a prošlé přihlašovací odkazy do administrace.
 - Ruční spuštění: `curl -H "Authorization: Bearer $CRON_SECRET" https://…/api/cron/retence`.
+
+## Administrace poptávek (`/admin/`)
+
+Stránky jsou SSR (`prerender = false`), do `dist/client` se nedostanou (brand lint je nekontroluje). Kód: `src/middleware.ts`, `src/lib/server/admin/`, `src/pages/admin/`, `src/pages/api/admin/`, `src/layouts/Admin.astro`, `src/styles/admin.css`.
+
+### Přihlášení
+
+- **Magic link** (primárně): `/admin/prihlaseni/` → e-mail z `ADMIN_EMAILS` dostane odkaz `/admin/overit/?t=…`. Stránka vždy odpoví „Pokud je adresa povolená, poslali jsme odkaz.“ (neprozradí, které adresy existují).
+  - Token: 32 náhodných bajtů, v DB (`admin_login_tokens`) jen SHA-256 hash, platnost 15 minut, jednorázový.
+  - `GET /admin/overit/` token **nespotřebuje** (e-mailové klienty odkazy prefetchují), jen ukáže tlačítko „Přihlásit se“; spotřebuje ho až POST.
+  - Odkaz míří na host, na kterém si admin o odkaz požádal (preview i produkce fungují samostatně).
+  - V MOCK režimu se mail jen uloží – odkaz je v `/api/dev/mock-maily`. Bez `ADMIN_EMAILS` je v mocku admin `admin@example.test`.
+- **Záložní heslo** (volitelně): když je nastavené `ADMIN_PASSWORD_HASH`, na přihlašovací stránce je i e-mail + heslo (e-mail musí být v `ADMIN_EMAILS`). scrypt z `node:crypto`, porovnání v konstantním čase.
+- **Rate limit** (magic link i heslo dohromady): 5 pokusů za hodinu z jedné IP a 5 za hodinu na jeden e-mail.
+
+### Session a ochrana
+
+- Cookie `odv_admin` = podepsaný obsah `{email, iat, exp}` (HMAC SHA-256, `SESSION_SECRET`), platnost 7 dní, `HttpOnly; SameSite=Lax; Path=/; Secure` (mimo localhost). Při každém požadavku se znovu ověří, že e-mail je stále v `ADMIN_EMAILS`.
+- `src/middleware.ts` chrání `/admin/*` (kromě `/admin/prihlaseni/` a `/admin/overit/`) a `/api/admin/*`: nepřihlášený na HTML → 303 na přihlášení, na API → 401 JSON.
+- Mutace jen POSTem a jen ze stejného originu: hlavička `Origin` (jinak `Referer`) musí odpovídat hostu, jinak 403. Astro `security.checkOrigin` (výchozí zapnuto) kontroluje jen formulářové content-typy a požadavek bez `Origin` pustí – naše kontrola je přísnější.
+- Odpovědi mají `Cache-Control: no-store`, `X-Robots-Tag: noindex, nofollow`, `X-Frame-Options: DENY`; stránky i `<meta name="robots" content="noindex, nofollow">`.
+- Bez `SESSION_SECRET` (nebo bez `ADMIN_EMAILS`, nebo bez DB) je administrace vypnutá → 503. V MOCK režimu je záložní tajemství.
+- Odhlášení: `POST /api/admin/odhlasit` (smaže cookie, přesměruje na `/admin/prihlaseni/?odhlaseno=1`).
+
+### Funkce
+
+- **Přehled** `/admin/`: nejnovější nahoře, filtr podle stavu s počty (`?stav=nova|naceneno|termin|hotovo|zruseno`), stránkování po 30 (`?strana=2`), štítek „mail selhal“, když poslední e-mail majiteli skončil chybou. Anonymizované poptávky (po retenci) se nezobrazují.
+- **Detail** `/admin/poptavka/<id>/`: všechna pole, fotky (podepsané odkazy `/api/foto/…` platné 1 den), historie (`inquiry_events`) česky.
+  - Stav, interní poznámka k ceně (`price_note`) a termín (`scheduled_at`, zadává se v čase Europe/Prague). Při změně stavu se přepočítá `retention_until` (hotovo = 24 měsíců od dokončení, jinak 12 měsíců od vytvoření) a zapíše se `status_changed` s e-mailem admina; změna ceny/termínu = událost `updated`.
+  - **Odpověď zákazníkovi s cenou** (jen e-mailový kontakt): předvyplněná šablona, majitel doplní cenu a termín (text s „…“ se neodešle), odešle se přes Resend s Reply-To = `OWNER_EMAIL`, události `reply_sent` (s textem) / `reply_failed`. Po odeslání stránka nabídne přepnout stav na Naceněno. U telefonního kontaktu jsou místo formuláře tlačítka Zavolat / SMS.
+  - Formuláře fungují bez JavaScriptu (POST na stejnou stránku, po úspěchu přesměrování 303).
+
+### Jak přidat admina
+
+1. Ve Vercelu (Project → Settings → Environment Variables) doplňte e-mail do `ADMIN_EMAILS` (čárkami oddělený seznam), např. `majitel@domena.cz,kolega@domena.cz`.
+2. Pokud ještě není, nastavte `SESSION_SECRET` (`openssl rand -hex 32`).
+3. Redeploy (proměnné se načtou při startu funkce). Admin se přihlásí na `/admin/prihlaseni/` odkazem z e-mailu (potřebuje funkční Resend: `RESEND_API_KEY`, `MAIL_FROM`).
+4. Bez Resendu (např. preview): `printf '%s' 'dlouhé heslo' | npm run -s admin:hash-password` a výsledek uložte do `ADMIN_PASSWORD_HASH`. Heslo je jedno společné; přihlásit se jím může jen e-mail z `ADMIN_EMAILS`.
+5. Odebrání admina: smažte e-mail z `ADMIN_EMAILS` a redeploy – jeho session i nevyužité odkazy přestanou platit okamžitě. Odhlásit všechny: změňte `SESSION_SECRET`.
 
 ## Obsahová pravidla v e-mailech
 

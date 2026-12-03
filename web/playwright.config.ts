@@ -23,7 +23,7 @@ export default defineConfig({
       // API formuláře v mock režimu (paměťová DB, úložiště a maily) pro form.spec.ts
       command: `npx astro dev --port ${API_PORT} --ignore-lock`,
       url: `http://localhost:${API_PORT}/kontakt/`,
-      env: { MOCK_SERVICES: "1" },
+      env: { MOCK_SERVICES: "1", MOCK_RATE_LIMIT_SCALE: "10" }, // vyšší limity jen v mock režimu (form + admin testy sdílejí server)
       reuseExistingServer: false, // čerstvá paměťová DB = čistý rate limit
       timeout: 120_000,
     },

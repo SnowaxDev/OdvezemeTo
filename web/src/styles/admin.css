@@ -66,7 +66,14 @@
 .adm-back { font-weight: 700; font-size: var(--t-sm); }
 .adm-head { display: grid; gap: var(--s1); }
 .adm-grid { display: grid; gap: var(--s4); }
-@media (min-width: 960px) { .adm-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
+.adm-col { display: contents; }
+/* na mobilu: údaje, fotky, pak akce (stav, odpověď) a historie až na konec */
+.adm-o-fotky { order: 1; } .adm-o-stav { order: 2; } .adm-o-odpoved { order: 3; } .adm-o-log { order: 4; }
+@media (min-width: 960px) {
+  .adm-grid { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
+  .adm-col { display: grid; gap: var(--s4); min-width: 0; }
+  .adm-col > * { order: 0; }
+}
 .adm-card { background: var(--white); border: 2px solid var(--ink); border-radius: var(--r-card); padding: clamp(var(--s2), 3vw, var(--s4)); display: grid; gap: var(--s3); min-width: 0; }
 .adm-dl { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 8px 16px; }
 .adm-dl dt { color: var(--muted); font-size: var(--t-sm); }
@@ -95,3 +102,6 @@
 .adm-login .adm-card { box-shadow: var(--shift) var(--violet); }
 .adm-or { display: flex; align-items: center; gap: var(--s2); color: var(--muted); font-size: var(--t-sm); }
 .adm-or::before, .adm-or::after { content: ""; flex: 1; height: 2px; background: var(--line); }
+
+/* administrace: bez přechodů stránek (rychlost, čitelnost) – platí jen pro stránky s tímto CSS */
+@view-transition { navigation: none; }

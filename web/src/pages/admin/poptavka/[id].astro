@@ -82,7 +82,7 @@ const replied = events.some((e) => e.kind === "reply_sent");
   {error && <p class="adm-flash adm-flash--err" role="alert">{error}</p>}
 
   <div class="adm-grid">
-    <div class="adm-main" style="padding:0">
+    <div class="adm-col">
       <section class="adm-card" aria-labelledby="h-udaje">
         <h2 id="h-udaje">Údaje</h2>
         <dl class="adm-dl">
@@ -99,7 +99,7 @@ const replied = events.some((e) => e.kind === "reply_sent");
         </dl>
       </section>
 
-      <section class="adm-card" aria-labelledby="h-fotky">
+      <section class="adm-card adm-o-fotky" aria-labelledby="h-fotky">
         <h2 id="h-fotky">Fotky ({photos.length})</h2>
         {photos.length ? (
           <ul class="adm-gallery">
@@ -110,7 +110,7 @@ const replied = events.some((e) => e.kind === "reply_sent");
         ) : <p class="adm-note">Zákazník neposlal žádné fotky.</p>}
       </section>
 
-      <section class="adm-card" aria-labelledby="h-log">
+      <section class="adm-card adm-o-log" aria-labelledby="h-log">
         <h2 id="h-log">Historie</h2>
         <ol class="adm-log">
           {events.map((e) => {
@@ -128,8 +128,8 @@ const replied = events.some((e) => e.kind === "reply_sent");
       </section>
     </div>
 
-    <div class="adm-main" style="padding:0">
-      <section class="adm-card" aria-labelledby="h-stav">
+    <div class="adm-col">
+      <section class="adm-card adm-o-stav" aria-labelledby="h-stav">
         <h2 id="h-stav">Stav a nacenění</h2>
         <form class="form" method="post" action={self}>
           <input type="hidden" name="akce" value="ulozit">
@@ -151,7 +151,7 @@ const replied = events.some((e) => e.kind === "reply_sent");
         </form>
       </section>
 
-      <section class="adm-card" aria-labelledby="h-odpoved">
+      <section class="adm-card adm-o-odpoved" aria-labelledby="h-odpoved">
         <h2 id="h-odpoved">Odpověď zákazníkovi</h2>
         {inq.contactKind === "email" ? (
           <form class="form" method="post" action={self}>
