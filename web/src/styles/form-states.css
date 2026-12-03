@@ -3,7 +3,6 @@
 
 /* seznam vybraných fotek – nad neviditelným file inputem, aby šlo klikat na „Odebrat“ */
 .drop__list { position: relative; z-index: 1; width: 100%; max-width: 560px; margin-inline: auto; }
-.drop__list:empty { display: none; }
 .drop__list li.drop__item {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 4px 12px;
   width: 100%; padding: 10px 12px; text-align: left;

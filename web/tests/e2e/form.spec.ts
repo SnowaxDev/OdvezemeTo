@@ -50,10 +50,11 @@ test("úspěch s fotkami: upload, zmenšení, potvrzení a maily", async ({ page
   await expect(f.locator(".form__success-t")).toHaveText(/Fotky máme/);
 
   const m = await mocks(page);
-  const inq = m.inquiries.at(-1);
+  // mock server sdílí i admin.spec.ts → hledat podle údajů, ne „poslední“
+  const inq = m.inquiries.filter((x: any) => x.name === "Jana Nováková" && x.contact === "jana.novakova@example.com").at(-1);
   expect(inq.address).toBe("Dvůr Králové, Legionářská");
   expect(inq.contactKind ?? inq.contact_kind).toBe("email");
-  const toOwner = m.mails.find((x: any) => /Nová poptávka/.test(x.subject));
+  const toOwner = m.mails.filter((x: any) => /Nová poptávka/.test(x.subject) && (x.html as string).includes("Jana Nováková")).at(-1);
   const toCustomer = m.mails.find((x: any) => JSON.stringify(x.to).includes("jana.novakova@example.com"));
   expect(toOwner, "mail majiteli").toBeTruthy();
   expect(toCustomer, "potvrzení zákazníkovi").toBeTruthy();

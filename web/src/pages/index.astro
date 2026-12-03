@@ -2,6 +2,9 @@
 // Převedeno z prototypu src/pages/index.html
 import { withSite } from "../data/site";
 import Base from "../layouts/Base.astro";
+import { getImage } from "astro:assets";
+import posterSrc from "../assets/poster-1280.jpg";
+const poster = await getImage({ src: posterSrc, format: "webp", width: 1280, quality: 78 });
 import QuoteForm from "../components/form/QuoteForm.astro";
 const schema = withSite({"@context": "https://schema.org", "@type": "LocalBusiness", "name": "OdvezemeTo.cz", "description": "Vyklízení bytů, domů, sklepů, půd a garáží, odvoz nábytku a objemného odpadu. Cena z fotek do 24 hodin.", "url": "https://odvezemeto.cz/", "logo": "https://odvezemeto.cz/assets/odvezemeto-brand/logo-on-light.png", "slogan": "Prostor bez starostí – OdvezemeTo!", "areaServed": ["Dvůr Králové nad Labem", "Trutnov", "Jaroměř", "Hostinné", "Miletín", "Hořice", "Nová Paka", "Hradec Králové"], "address": {"@type": "PostalAddress", "addressLocality": "Dvůr Králové nad Labem", "addressCountry": "CZ"}});
 ---
@@ -175,9 +178,9 @@ const schema = withSite({"@context": "https://schema.org", "@type": "LocalBusine
     </div>
     <figure class="film" data-film>
       <div class="film__frame">
-        <video class="film__video" muted playsinline preload="none" poster="/assets/video/poster-1280.jpg" aria-describedby="film-desc" width="1280" height="720">
-          <source src="/assets/video/reel-1280.webm" type="video/webm">
+        <video class="film__video" muted playsinline preload="none" poster={poster.src} aria-describedby="film-desc" width="1280" height="720">
           <source src="/assets/video/reel-1280.mp4" type="video/mp4">
+          <source src="/assets/video/reel-1280.webm" type="video/webm">
           <track kind="captions" src="/assets/video/reel-cs.vtt" srclang="cs" label="Čeština">
         </video>
         <div class="film__progress" aria-hidden="true"><i></i></div>
