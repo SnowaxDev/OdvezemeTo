@@ -45,7 +45,7 @@
 /* ---------- hlavička stránky ---------- */
 .adm-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s2); }
 .adm-top .eyebrow { margin: 0; }
-.adm-top h1 { font-size: clamp(28px, 2.2vw + 14px, 40px); font-weight: 900; letter-spacing: -.02em; margin-top: 8px; }
+.adm-top h1 { font-size: clamp(28px, 2.2vw + 14px, 40px); font-weight: 900; letter-spacing: -0.01em; margin-top: 8px; }
 .adm-head { display: grid; gap: var(--s1); }
 .adm-head h1 { font-size: var(--t-2xl); font-weight: 900; }
 
@@ -82,7 +82,7 @@
 }
 a.adm-kpi:hover { border-color: var(--ink); color: var(--ink); transform: translateX(3px); }
 .adm-kpi__label { font: 700 13px var(--f-head); color: var(--muted); }
-.adm-kpi__val { font: 900 44px/1 var(--f-head); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.adm-kpi__val { font: 900 44px/1 var(--f-head); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .adm-kpi__sub { font-size: 13px; color: var(--muted); }
 .adm-kpi--hero { background: var(--violet); border-color: var(--violet); color: var(--white); }
 a.adm-kpi--hero:hover { color: var(--white); border-color: var(--ink); }
@@ -205,7 +205,7 @@ a.adm-kpi--hero:hover { color: var(--white); border-color: var(--ink); }
 .adm-back { font: 700 14px var(--f-head); text-decoration: none; display: inline-flex; gap: 6px; }
 .adm-dhead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s2) var(--s3); }
 .adm-dhead > div { display: grid; gap: 10px; min-width: 0; }
-.adm-dhead h1 { font-size: clamp(28px, 2.2vw + 14px, 40px); font-weight: 900; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.adm-dhead h1 { font-size: clamp(28px, 2.2vw + 14px, 40px); font-weight: 900; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .adm-dhead .eyebrow { margin: 0; }
 .adm-quick { display: flex; flex-wrap: wrap; gap: 10px; }
 .adm-sla {
