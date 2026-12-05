@@ -132,10 +132,19 @@ describe("záložní heslo (scrypt)", () => {
     expect(await passwordLogin(adminServices(), ADMIN, "x", IP)).toEqual({ ok: false, reason: "disabled" });
     const s = adminServices({ ADMIN_PASSWORD_HASH: await hashPassword("spravne-heslo-123", { N: 1024 }) });
     expect(await passwordLogin(s, " Majitel@example.cz ", "spravne-heslo-123", IP)).toEqual({ ok: true, email: ADMIN });
-    expect(await passwordLogin(s, "utocnik@example.com", "spravne-heslo-123", IP)).toEqual({ ok: false, reason: "invalid" });
-    expect(await passwordLogin(s, ADMIN, "spatne", IP)).toEqual({ ok: false, reason: "invalid" });
+    const foreign = await passwordLogin(s, "utocnik@example.com", "spravne-heslo-123", IP);
+    expect(foreign).toMatchObject({ ok: false, reason: "invalid" });
+    // diagnostika jen pro serverový log: maskované adresy, nikdy heslo ani hash
+    expect(!foreign.ok && foreign.detail).toBe("e-mail u***@example.com není v ADMIN_EMAILS (povolené: m***@example.cz, d***@example.cz)");
+    const wrong = await passwordLogin(s, ADMIN, "spatne", IP);
+    expect(wrong).toMatchObject({ ok: false, reason: "invalid", detail: "heslo nesedí s ADMIN_PASSWORD_HASH" });
     for (let i = 0; i < 3; i++) await passwordLogin(s, ADMIN, "spatne", IP);
-    expect(await passwordLogin(s, ADMIN, "spravne-heslo-123", IP)).toEqual({ ok: false, reason: "limited" });
+    expect(await passwordLogin(s, ADMIN, "spravne-heslo-123", IP)).toMatchObject({ ok: false, reason: "limited" });
+    // hash vložený do Vercelu i se zpětnými apostrofy pořád funguje; poškozený hash se v logu pozná
+    const quoted = adminServices({ ADMIN_PASSWORD_HASH: `\`${await hashPassword("jine-heslo-456", { N: 1024 })}\` ` });
+    expect(await passwordLogin(quoted, ADMIN, "jine-heslo-456", IP)).toEqual({ ok: true, email: ADMIN });
+    const broken = adminServices({ ADMIN_PASSWORD_HASH: "nesmysl" });
+    expect(await passwordLogin(broken, ADMIN, "x", IP)).toMatchObject({ detail: "ADMIN_PASSWORD_HASH má neplatný formát (má začínat scrypt$)" });
   });
 });
 

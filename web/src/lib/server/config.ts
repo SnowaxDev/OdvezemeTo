@@ -48,8 +48,15 @@ export const ENV_KEYS = [
   "ADMIN_EMAILS", "SESSION_SECRET", "ADMIN_PASSWORD_HASH", "MOCK_RATE_LIMIT_SCALE",
 ] as const;
 
+/** Hodnota zkopírovaná do dashboardu: ořízne mezery a obalové uvozovky / zpětné apostrofy (`…`, "…", '…'). */
+export const cleanEnvValue = (raw: string | undefined): string | undefined => {
+  if (raw === undefined) return undefined;
+  const v = raw.trim().replace(/^(["'`])([\s\S]*)\1$/, "$2").trim();
+  return v || undefined;
+};
+
 export const parseAdminEmails = (raw: string | undefined): string[] =>
-  (raw ?? "").split(",").map((e) => e.trim().toLowerCase()).filter((e) => e.includes("@"));
+  (cleanEnvValue(raw) ?? "").split(/[,;\s]+/).map((e) => cleanEnvValue(e)?.toLowerCase() ?? "").filter((e) => e.includes("@"));
 
 /**
  * Proměnné prostředí čteme jen z process.env (Vercel runtime) a jen známé klíče.
@@ -88,7 +95,7 @@ export function loadConfig(env: EnvSource): AppConfig {
   const adminEmails = parseAdminEmails(g("ADMIN_EMAILS"));
   const base = {
     rateLimitScale: 1,
-    admin: { emails: adminEmails, sessionSecret: g("SESSION_SECRET") ?? null, passwordHash: g("ADMIN_PASSWORD_HASH") ?? null } as AdminConfig,
+    admin: { emails: adminEmails, sessionSecret: g("SESSION_SECRET") ?? null, passwordHash: cleanEnvValue(g("ADMIN_PASSWORD_HASH")) ?? null } as AdminConfig,
     cronSecret: g("CRON_SECRET"),
     siteUrl: g("SITE_URL")?.replace(/\/$/, ""),
     turnstile,

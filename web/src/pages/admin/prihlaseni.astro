@@ -27,6 +27,7 @@ if (Astro.request.method === "POST") {
         headers: { location: "/admin/", "set-cookie": sessionCookieHeader(createSessionValue(r.email, ready.secret, services.now()), Astro.url) },
       });
     }
+    console.warn(`[admin] přihlášení heslem selhalo: ${r.reason}${r.detail ? ` – ${r.detail}` : ""}`);
     state = r.reason === "limited" ? "pw_limited" : "pw_invalid";
   } else {
     const r = await requestMagicLink(services, form.get("email"), ip, Astro.url.origin);

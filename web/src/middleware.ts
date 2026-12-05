@@ -44,6 +44,8 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
 
   const method = ctx.request.method.toUpperCase();
   if (method !== "GET" && method !== "HEAD" && !isSameOriginRequest(ctx.request, ctx.url)) {
+    const h = ctx.request.headers;
+    console.warn(`[admin] POST ${path} odmítnut kontrolou původu: origin=${h.get("origin") ?? "-"} referer=${(h.get("referer") ?? "-").split("/").slice(0, 3).join("/")} sec-fetch-site=${h.get("sec-fetch-site") ?? "-"} očekáváno=${ctx.url.origin}`);
     return adminHeaders(isApi ? jsonResponse({ ok: false, error: "Požadavek z jiného webu byl odmítnut." }, 403) : textResponse("Požadavek z jiného webu byl odmítnut.", 403));
   }
 

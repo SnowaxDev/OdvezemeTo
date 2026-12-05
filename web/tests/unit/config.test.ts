@@ -35,3 +35,14 @@ describe("konfigurace a MOCK režim", () => {
     expect(loadConfig({ TURNSTILE_SECRET_KEY: "x", PUBLIC_TURNSTILE_SITE_KEY: "y" }).turnstile).toEqual({ siteKey: "y", secretKey: "x" });
   });
 });
+
+describe("čištění hodnot zkopírovaných do Vercelu", () => {
+  it("ADMIN_EMAILS a ADMIN_PASSWORD_HASH bez obalových uvozovek a mezer", async () => {
+    const { cleanEnvValue, parseAdminEmails } = await import("../../src/lib/server/config");
+    expect(cleanEnvValue("  `scrypt$1$2$3$abc$def`\n")).toBe("scrypt$1$2$3$abc$def");
+    expect(cleanEnvValue('"x"')).toBe("x");
+    expect(cleanEnvValue("   ")).toBeUndefined();
+    expect(parseAdminEmails(' "Info@OdvezemeTo.cz" ')).toEqual(["info@odvezemeto.cz"]);
+    expect(parseAdminEmails("a@x.cz; b@y.cz , `c@z.cz`")).toEqual(["a@x.cz", "b@y.cz", "c@z.cz"]);
+  });
+});

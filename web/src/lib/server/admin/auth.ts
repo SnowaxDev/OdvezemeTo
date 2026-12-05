@@ -60,15 +60,33 @@ export async function consumeMagicLink(services: Services, token: unknown): Prom
   return email.toLowerCase();
 }
 
-export type PasswordResult = { ok: true; email: string } | { ok: false; reason: "disabled" | "limited" | "invalid" };
+export type PasswordResult =
+  | { ok: true; email: string }
+  | { ok: false; reason: "disabled" | "limited" | "invalid"; /** jen pro serverový log, UI zobrazuje vždy totéž */ detail?: string };
+
+/** E-mail do logu bez úplné adresy: „i***@odvezemeto.cz“. */
+export const maskEmail = (email: string) => {
+  const [u, d] = email.split("@");
+  return d ? `${(u ?? "").slice(0, 1)}***@${d}` : "(neplatný e-mail)";
+};
+
+/** Kontrola formátu hashe (bez ověření hesla) – pro diagnostiku konfigurace. */
+export const isPasswordHashWellFormed = (hash: string) => /^scrypt\$\d+\$\d+\$\d+\$[A-Za-z0-9+/=]+\$[A-Za-z0-9+/=]{20,}$/.test(hash);
 
 export async function passwordLogin(services: Services, rawEmail: unknown, password: unknown, ip: string | null): Promise<PasswordResult> {
   const hash = services.config.admin.passwordHash;
   if (!hash) return { ok: false, reason: "disabled" };
   const email = normalizeEmail(rawEmail);
-  if (!(await loginRateLimit(services, email, ip))) return { ok: false, reason: "limited" };
+  if (!(await loginRateLimit(services, email, ip))) return { ok: false, reason: "limited", detail: "rate limit" };
   // heslo ověřujeme vždy (i pro nepovolený e-mail), aby se odpověď nelišila časem
   const pwOk = typeof password === "string" && password.length <= 512 && (await verifyPassword(password, hash));
-  if (!pwOk || !services.config.admin.emails.includes(email)) return { ok: false, reason: "invalid" };
+  const emailOk = services.config.admin.emails.includes(email);
+  if (!pwOk || !emailOk) {
+    const why = [
+      !emailOk && `e-mail ${maskEmail(email)} není v ADMIN_EMAILS (povolené: ${services.config.admin.emails.map(maskEmail).join(", ")})`,
+      !pwOk && (isPasswordHashWellFormed(hash) ? "heslo nesedí s ADMIN_PASSWORD_HASH" : "ADMIN_PASSWORD_HASH má neplatný formát (má začínat scrypt$)"),
+    ].filter(Boolean).join("; ");
+    return { ok: false, reason: "invalid", detail: why };
+  }
   return { ok: true, email };
 }
