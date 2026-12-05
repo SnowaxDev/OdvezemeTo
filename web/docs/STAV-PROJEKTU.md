@@ -89,7 +89,9 @@ pozůstalost citlivě, vykání s velkým V, česká typografie, nevymýšlet fa
   `web_fetch_vercel_url` umí jen GET. Pro POST (zkušební poptávka) existuje cloudové prostředí **„odvezemeto“**,
   které povoluje `odvezemeto-git-feat-astro-production-snowaxdevs-projects.vercel.app` – novou session spouštět v něm.
 - Ověřeno 5. 12. 2026 (dpl_979m82T3…): build log „[migrace] databáze je aktuální.“, `GET /api/upload` → `mode: "blob"`.
-  Zkušební POST poptávky zatím neodeslán.
+  Zkušební poptávka z formuláře (uživatel, náhled větve): uložena do Neonu (id 4642c9dc…), v runtime logu očekávané
+  „e-mail majiteli se nepodařilo odeslat … chybí RESEND_API_KEY“; Blob store obsahuje 2 soubory (~147 kB).
+  **Backend formuláře je na náhledu ověřený proti ostrému Neonu + Blobu**, chybí jen Resend.
 
 ## 5. Další kroky (v tomto pořadí)
 1. **Po připojení Neonu**: ověřit, že je v projektu `DATABASE_URL` (Vercel MCP `filter_project_envs`), nechat proběhnout nové nasazení
