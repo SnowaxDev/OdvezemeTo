@@ -84,8 +84,9 @@ pozůstalost citlivě, vykání s velkým V, česká typografie, nevymýšlet fa
   `SESSION_SECRET` (náhodné, typ sensitive).
 - **Neon připojený** (5. 12. 2026, integrace Vercel Marketplace, store_zI9MCK1VBxZQveUp, AWS eu-central-1): `DATABASE_URL`,
   `DATABASE_URL_UNPOOLED` a další `PG*`/`POSTGRES_*` proměnné pro production + preview doplnila integrace sama.
-- **Chybí:** `RESEND_API_KEY`, `MAIL_FROM`, `OWNER_EMAIL`, `ADMIN_EMAILS`,
-  volitelně `ADMIN_PASSWORD_HASH`, `PUBLIC_TURNSTILE_SITE_KEY`/`TURNSTILE_SECRET_KEY`.
+- **Admin zapnutý** (5. 12. 2026): `ADMIN_EMAILS` + `ADMIN_PASSWORD_HASH` (production + preview, dočasné heslo do zprovoznění
+  Resendu – pak vygenerovat nové a hash vyměnit). Přihlášení jen heslem, magic link bez Resendu nedorazí.
+- **Chybí:** `RESEND_API_KEY`, `MAIL_FROM`, `OWNER_EMAIL`, volitelně `PUBLIC_TURNSTILE_SITE_KEY`/`TURNSTILE_SECRET_KEY`.
 - Produkční větev má být `main` (od posledního nasazení se větev nasazuje jako preview – vypadá to nastavené správně).
 - Kontejner agenta nemá přímý přístup na `*.vercel.app` (proxy 403) → ověřovat přes Vercel MCP `web_fetch_vercel_url`
   a `get_runtime_logs`.
