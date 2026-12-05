@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin dashboard v0 – OdvezemeTo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* tokeny 1:1 z web/src/styles/tokens.css – žádné nové barvy */
+:root{
+  --violet:#7B3CF0;--violet-deep:#5A22C8;--ink:#140D22;--air:#CDB8FF;--paper:#FAF8F4;--muted:#5C536B;--line:#E6E0EC;
+  --clutter:#8B857D;--white:#FFFFFF;--field:#857C96;--field-ink:#6F6489;--error:#B3261E;
+  --violet-wash:#EFE9FB;--violet-soft:#DCCDF8;--ink-2:#221737;--ink-line:#3B2F55;--air-dim:#BEB2DE;--clutter-wash:#ECE8E1;
+  --f-head:"Montserrat","Segoe UI",sans-serif;--f-body:"Manrope","Segoe UI",sans-serif;
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;
+  --r-card:16px 4px 16px 16px;--r-btn:12px 3px 12px 12px;--r-chip:999px;
+  --shift-sm:4px 4px 0;--ease:cubic-bezier(.2,.7,.2,1);--dur:220ms;
+  --row:52px;--side:256px;
+}
+[data-density="compact"]{--row:42px}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--f-body);font-size:15px;line-height:1.5;color:var(--ink);background:var(--paper);overflow-x:clip}
+h1,h2,h3,.num{font-family:var(--f-head);text-wrap:balance}
+a{color:var(--violet-deep)}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ---------- rozvržení ---------- */
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100dvh}
+.side{background:var(--ink);color:var(--white);position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;padding:var(--s3) var(--s2)}
+.side__logo{display:block;padding:0 var(--s1) var(--s4)}
+.side__logo img{width:100%;max-width:190px;height:auto;display:block}
+.side__logo small{display:block;margin-top:6px;font:800 11px/1 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--air-dim)}
+.nav{list-style:none;padding:0;display:grid;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:var(--r-btn);color:var(--air-dim);text-decoration:none;font:700 14px/1 var(--f-head);transition:background var(--dur) var(--ease),color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.nav a:hover{background:var(--ink-2);color:var(--white);transform:translateX(3px)}
+.nav a[aria-current="page"]{background:var(--ink-2);color:var(--white);box-shadow:inset 3px 0 0 var(--air)}
+.nav .ico{width:18px;height:18px;flex:none;border:2px solid currentColor;border-radius:5px 2px 5px 5px;opacity:.8}
+.nav .n{margin-left:auto;font-size:12px;background:var(--violet);color:var(--white);border-radius:var(--r-chip);padding:3px 8px}
+.side__foot{margin-top:auto;border-top:1px solid var(--ink-line);padding:var(--s2) var(--s1) 0;display:grid;gap:10px}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--air);color:var(--ink);display:grid;place-items:center;font:900 14px var(--f-head);flex:none}
+.who span{font-size:13px;color:var(--air-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.linkbtn{background:none;border:0;color:var(--air);font:700 13px var(--f-head);cursor:pointer;padding:6px 0;text-align:left}
+.linkbtn:hover{color:var(--white)}
+
+.main{min-width:0;padding:var(--s4) clamp(16px,3vw,40px) 96px;display:grid;gap:var(--s4);align-content:start;max-width:1440px}
+
+/* ---------- hlavička ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:var(--s2)}
+.eyebrow{font:800 12px/1 var(--f-head);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center}
+.demo{font:800 10px/1 var(--f-head);letter-spacing:.1em;background:var(--clutter-wash);color:var(--muted);padding:5px 8px;border-radius:var(--r-chip)}
+.top h1{font-size:clamp(28px,2.2vw + 14px,40px);font-weight:900;letter-spacing:-.02em;margin-top:8px}
+.search{position:relative;flex:0 1 380px;min-width:220px}
+.search input{width:100%;height:46px;border:2px solid var(--field);border-radius:var(--r-btn);background:var(--white);padding:0 44px 0 42px;font:500 15px var(--f-body);color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--violet);box-shadow:var(--shift-sm) var(--violet-soft)}
+.search::before{content:"";position:absolute;left:15px;top:15px;width:12px;height:12px;border:2px solid var(--muted);border-radius:50%}
+.search::after{content:"";position:absolute;left:27px;top:28px;width:6px;height:2px;background:var(--muted);transform:rotate(45deg)}
+.search kbd{position:absolute;right:10px;top:11px;font:700 11px var(--f-head);color:var(--muted);border:1.5px solid var(--line);border-radius:6px;padding:3px 6px;background:var(--paper)}
+
+/* ---------- upozornění SLA ---------- */
+.alert{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 20px;border-radius:var(--r-card);background:var(--ink);color:var(--white)}
+.alert strong{font:800 15px var(--f-head)}
+.alert p{color:var(--air-dim);font-size:14px}
+.alert .dot{width:10px;height:10px;border-radius:50%;background:var(--air);box-shadow:0 0 0 0 rgba(205,184,255,.6);animation:pulse 2s infinite}
+.alert--late .dot{background:#fff;}
+.alert a{margin-left:auto;color:var(--air);font:700 14px var(--f-head);text-decoration:none}
+.alert a:hover{color:var(--white)}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(205,184,255,0)}100%{box-shadow:0 0 0 0 rgba(205,184,255,0)}}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
+.kpi{background:var(--white);border:1.5px solid var(--line);border-radius:var(--r-card);padding:20px 22px;display:grid;gap:6px;position:relative;overflow:hidden;text-decoration:none;color:inherit;transition:border-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+a.kpi:hover{border-color:var(--ink);transform:translateX(3px)}
+.kpi__label{font:700 13px var(--f-head);color:var(--muted)}
+.kpi__val{font:900 44px/1 var(--f-head);letter-spacing:-.03em}
+.kpi__sub{font-size:13px;color:var(--muted)}
+.kpi--hero{background:var(--violet);border-color:var(--violet);color:var(--white)}
+.kpi--hero .kpi__label,.kpi--hero .kpi__sub{color:var(--violet-wash)}
+.kpi--hero::after{content:"";position:absolute;right:-18px;top:-18px;width:90px;height:90px;border:10px solid rgba(255,255,255,.14);border-radius:22px 6px 22px 22px}
+
+/* ---------- karty / sekce ---------- */
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:var(--s3);align-items:start}
+.card{background:var(--white);border:1.5px solid var(--line);border-radius:var(--r-card);padding:22px;display:grid;gap:16px;min-width:0}
+.card__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card h2{font-size:18px;font-weight:800}
+.card__head small{color:var(--muted);font-size:13px}
+.stack{display:grid;gap:var(--s3);min-width:0}
+
+/* fronta „čeká na cenu“ */
+.queue{list-style:none;padding:0;display:grid;gap:10px}
+.qi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 16px;border:1.5px solid var(--line);border-radius:var(--r-card);text-decoration:none;color:var(--ink);transition:border-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.qi:hover{border-color:var(--ink);transform:translateX(4px)}
+.qi__name{font:800 15px var(--f-head);overflow-wrap:anywhere}
+.qi__meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+.qi__clock{text-align:right;font:800 15px var(--f-head);white-space:nowrap}
+.qi__clock small{display:block;font:600 12px var(--f-body);color:var(--muted)}
+.bar{grid-column:1/-1;height:6px;border-radius:99px;background:var(--violet-wash);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:var(--violet)}
+.qi--warn .qi__clock{color:var(--violet-deep)}
+.qi--late{border-color:var(--error);box-shadow:inset 4px 0 0 var(--error)}
+.qi--late .qi__clock{color:var(--error)}
+.qi--late .bar i{background:var(--error)}
+.thumbs{display:flex}
+.thumbs span{width:26px;height:26px;border-radius:7px 2px 7px 7px;background:var(--violet-soft);border:2px solid var(--white);margin-left:-8px;display:grid;place-items:center;font:800 10px var(--f-head);color:var(--violet-deep)}
+.thumbs span:first-child{margin-left:0}
+
+/* termíny */
+.agenda{list-style:none;padding:0;display:grid}
+.agenda li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--line)}
+.agenda li:first-child{border-top:0;padding-top:0}
+.date{background:var(--ink);color:var(--white);border-radius:12px 3px 12px 12px;text-align:center;padding:7px 0;font-family:var(--f-head)}
+.date b{display:block;font-size:20px;font-weight:900;line-height:1}
+.date span{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--air)}
+.agenda strong{font:800 14px var(--f-head);display:block}
+.agenda p{font-size:13px;color:var(--muted)}
+
+/* graf */
+.chart svg{width:100%;height:120px;display:block}
+.chart rect{fill:var(--violet-soft);transition:fill var(--dur)}
+.chart rect.today{fill:var(--violet)}
+.chart rect:hover{fill:var(--violet-deep)}
+.chart__axis{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
+.chart__sum{display:flex;gap:20px;align-items:baseline}
+.chart__sum .num{font-size:28px;font-weight:900}
+
+/* pipeline */
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
+.col{background:var(--white);border:1.5px solid var(--line);border-radius:var(--r-card);padding:14px;display:grid;gap:10px;align-content:start;min-width:0}
+.col__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.col__head h3{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px}
+.col__head .num{font-size:22px;font-weight:900}
+.pin{width:10px;height:10px;border-radius:3px 1px 3px 3px;display:inline-block}
+.mini{padding:10px 12px;border-radius:12px 3px 12px 12px;background:var(--paper);border:1.5px solid transparent;text-decoration:none;color:var(--ink);display:grid;gap:2px;transition:border-color var(--dur),transform var(--dur) var(--ease)}
+.mini:hover{border-color:var(--ink);transform:translateX(3px)}
+.mini b{font:800 13px var(--f-head);overflow-wrap:anywhere}
+.mini span{font-size:12px;color:var(--muted)}
+.col__more{font:700 12px var(--f-head);color:var(--violet-deep);text-decoration:none;padding:4px 2px}
+.col__empty{font-size:13px;color:var(--muted);padding:10px 2px}
+
+/* štítky stavů */
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:var(--r-chip);font:800 11.5px/1 var(--f-head);letter-spacing:.03em;white-space:nowrap;border:1.5px solid transparent}
+.b-nova{background:var(--violet);color:var(--white)} .p-nova{background:var(--violet)}
+.b-naceneno{background:var(--air);color:var(--ink)} .p-naceneno{background:var(--air)}
+.b-termin{background:var(--ink);color:var(--white)} .p-termin{background:var(--ink)}
+.b-hotovo{background:var(--white);color:var(--ink);border-color:var(--ink)} .p-hotovo{background:var(--white);border:2px solid var(--ink)}
+.b-zruseno{background:var(--clutter-wash);color:var(--muted)}
+.b-err{background:var(--white);color:var(--error);border-color:var(--error)}
+
+/* tabulka */
+.tablebar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}
+.chips button{min-height:38px;padding:0 13px;border:1.5px solid var(--line);border-radius:var(--r-btn);background:var(--white);font:700 13px var(--f-head);color:var(--ink);cursor:pointer;display:inline-flex;gap:7px;align-items:center;transition:border-color var(--dur)}
+.chips button:hover{border-color:var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--white);box-shadow:var(--shift-sm) var(--violet)}
+.chips .n{opacity:.7;font-variant-numeric:tabular-nums}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font:800 11px var(--f-head);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 12px 10px;border-bottom:1.5px solid var(--line)}
+.tbl td{height:var(--row);padding:0 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr{cursor:pointer;transition:background var(--dur)}
+.tbl tbody tr:hover{background:var(--violet-wash)}
+.tbl tbody tr:hover td:first-child{box-shadow:inset 3px 0 0 var(--violet)}
+.tbl .nm{font:800 14px var(--f-head)}
+.tbl .sub{font-size:12.5px;color:var(--muted)}
+.tbl .r{text-align:right}
+.tbl a{color:inherit;text-decoration:none}
+.tbl mark{background:var(--air);color:var(--ink);border-radius:3px;padding:0 2px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:var(--r-card)}
+.empty b{display:block;font:800 16px var(--f-head);color:var(--ink);margin-bottom:4px}
+
+/* ---------- Tweaks ---------- */
+.tw-toggle{position:fixed;right:18px;bottom:18px;z-index:20;background:var(--ink);color:var(--white);border:0;border-radius:var(--r-btn);padding:11px 15px;font:800 13px var(--f-head);cursor:pointer;box-shadow:var(--shift-sm) var(--violet)}
+.tw{position:fixed;right:18px;bottom:70px;z-index:20;width:260px;background:var(--white);border:2px solid var(--ink);border-radius:var(--r-card);padding:16px;display:none;gap:14px;box-shadow:6px 6px 0 var(--violet)}
+.tw.open{display:grid}
+.tw h4{font:900 14px var(--f-head)}
+.tw label{display:grid;gap:6px;font:700 12px var(--f-head);color:var(--muted)}
+.tw select{height:38px;border:1.5px solid var(--field);border-radius:10px;font:600 14px var(--f-body);padding:0 8px}
+
+/* ---------- responzivita ---------- */
+@media (max-width:1180px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;z-index:10;height:auto;flex-direction:row;align-items:center;gap:12px;padding:10px 16px}
+  .side__logo{padding:0}.side__logo img{max-width:150px}.side__logo small{display:none}
+  .nav{display:flex;gap:2px;margin-left:auto}.nav a{padding:0 10px}.nav .lbl{display:none}
+  .side__foot{display:none}
+  .board{grid-template-columns:repeat(4,minmax(220px,1fr));overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+  .col{scroll-snap-align:start}
+}
+@media (max-width:640px){
+  .main{padding-top:var(--s3)}
+  .kpi__val{font-size:34px}
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block}
+  .tbl tr{padding:12px 4px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .tbl td{height:auto;padding:0;border:0}
+  .tbl td.hide-m{display:none}
+  .tbl td:last-child{grid-column:1/-1}
+  .search{flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" aria-label="Navigace administrace">
+    <a class="side__logo" href="#"><img src="assets/logo-on-ink.png" alt="OdvezemeTo.cz" width="944" height="128"><small>Administrace</small></a>
+    <nav><ul class="nav">
+      <li><a href="#" aria-current="page"><span class="ico" aria-hidden="true"></span><span class="lbl">Přehled</span></a></li>
+      <li><a href="#poptavky"><span class="ico" aria-hidden="true"></span><span class="lbl">Poptávky</span><span class="n" id="navNew">0</span></a></li>
+      <li><a href="#terminy"><span class="ico" aria-hidden="true"></span><span class="lbl">Termíny</span></a></li>
+    </ul></nav>
+    <div class="side__foot">
+      <div class="who"><span class="avatar" aria-hidden="true">M</span><span>majitel@[doména].cz</span></div>
+      <button class="linkbtn" type="button">Odhlásit se →</button>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <header class="top">
+      <div>
+        <p class="eyebrow"><span id="today"></span><span class="demo">UKÁZKOVÁ DATA</span></p>
+        <h1>Přehled poptávek</h1>
+      </div>
+      <label class="search"><span class="sr">Hledat poptávku</span>
+        <input id="q" type="search" placeholder="Jméno, adresa, telefon…" autocomplete="off"><kbd>/</kbd>
+      </label>
+    </header>
+
+    <div id="alert"></div>
+
+    <section class="kpis" aria-label="Souhrn">
+      <a class="kpi kpi--hero" href="#fronta"><span class="kpi__label">Čeká na cenu</span><span class="kpi__val num tnum" id="kNew">0</span><span class="kpi__sub" id="kNewSub"></span></a>
+      <a class="kpi" href="#poptavky"><span class="kpi__label">Naceněno, čeká na zákazníka</span><span class="kpi__val num tnum" id="kQuoted">0</span><span class="kpi__sub">odpověď poslaná</span></a>
+      <a class="kpi" href="#terminy"><span class="kpi__label">Termíny tento týden</span><span class="kpi__val num tnum" id="kWeek">0</span><span class="kpi__sub" id="kWeekSub"></span></a>
+      <div class="kpi"><span class="kpi__label">Hotovo za 30 dní</span><span class="kpi__val num tnum" id="kDone">0</span><span class="kpi__sub">dokončené zakázky</span></div>
+    </section>
+
+    <div class="grid2">
+      <section class="card" id="fronta" aria-labelledby="h-fronta">
+        <div class="card__head"><h2 id="h-fronta">Slib „cena do 24 hodin“</h2><small>nejdřív ty, kterým čas běží nejdéle</small></div>
+        <ul class="queue" id="queue"></ul>
+      </section>
+      <div class="stack">
+        <section class="card" id="terminy" aria-labelledby="h-term">
+          <div class="card__head"><h2 id="h-term">Nejbližší termíny</h2><small>Europe/Prague</small></div>
+          <ul class="agenda" id="agenda"></ul>
+        </section>
+        <section class="card chart" aria-labelledby="h-chart">
+          <div class="card__head"><h2 id="h-chart">Poptávky za 30 dní</h2></div>
+          <div class="chart__sum"><span class="num tnum" id="cSum">0</span><small class="tnum" id="cAvg" style="color:var(--muted)"></small></div>
+          <div><svg id="chart" viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label="Počet poptávek po dnech za posledních 30 dní"></svg>
+          <div class="chart__axis"><span>před 30 dny</span><span>dnes</span></div></div>
+        </section>
+      </div>
+    </div>
+
+    <section aria-labelledby="h-board" class="stack">
+      <div class="card__head"><h2 id="h-board" style="font-size:18px;font-weight:800">Tok zakázek</h2><small style="color:var(--muted);font-size:13px">stav změníte v detailu poptávky</small></div>
+      <div class="board" id="board"></div>
+    </section>
+
+    <section class="card" id="poptavky" aria-labelledby="h-list">
+      <div class="tablebar">
+        <h2 id="h-list">Všechny poptávky</h2>
+        <ul class="chips" id="chips" aria-label="Filtr podle stavu"></ul>
+      </div>
+      <div id="tableWrap"></div>
+    </section>
+  </main>
+</div>
+
+<button class="tw-toggle" id="twBtn" type="button" aria-expanded="false" aria-controls="tw">Tweaks</button>
+<div class="tw" id="tw" role="dialog" aria-label="Tweaks">
+  <h4>Tweaks</h4>
+  <label>Scénář dat
+    <select id="twData"><option value="normal">Běžný den</option><option value="late">Zpožděné odpovědi</option><option value="empty">Prázdný admin</option></select>
+  </label>
+  <label>Hustota tabulky
+    <select id="twDensity"><option value="comfy">Pohodlná</option><option value="compact">Kompaktní</option></select>
+  </label>
+</div>
+
+<script>
+/* v0: ukázková data generovaná relativně k „teď“ (v produkci přijdou z DB přes services.db) */
+const H = 36e5, D = 24 * H;
+const LABEL = { nova: "Nová", naceneno: "Naceněno", termin: "Termín", hotovo: "Hotovo", zruseno: "Zrušeno" };
+const TYPE = { byt: "Byt", dum: "Dům", sklep: "Sklep / garáž", pozustalost: "Pozůstalost", firma: "Firma / SVJ", jine: "Jiné" };
+const fmt = (d, o) => new Intl.DateTimeFormat("cs-CZ", { timeZone: "Europe/Prague", ...o }).format(d);
+
+function dataset(kind) {
+  if (kind === "empty") return [];
+  const now = Date.now(), late = kind === "late";
+  const base = [
+    ["Jana N.", "Dvůr Králové n. L., Legionářská", "byt", "+420 7xx xxx 112", "nova", late ? 27 : 2.5, 6],
+    ["Petr K.", "Hořice, Husova", "pozustalost", "p•••@email.cz", "nova", late ? 31 : 9, 11],
+    ["Marie S.", "Jaroměř, Palackého", "sklep", "+420 6xx xxx 450", "nova", late ? 22.5 : 20, 3],
+    ["SVJ Žižkova", "Dvůr Králové n. L., Žižkova", "firma", "s•••@svj.cz", "nova", 0.7, 4],
+    ["Tomáš V.", "Trutnov, Horská", "dum", "t•••@email.cz", "naceneno", 30, 14, 0],
+    ["Eva P.", "Dvůr Králové n. L., 28. října", "byt", "+420 7xx xxx 908", "naceneno", 52, 8],
+    ["Realitka H.", "Hradec Králové, Gočárova", "firma", "r•••@reality.cz", "termin", 70, 9, 1.4],
+    ["Lukáš D.", "Miletín, náměstí", "dum", "+420 6xx xxx 233", "termin", 96, 17, 3.1],
+    ["Hana B.", "Dvůr Králové n. L., Revoluční", "pozustalost", "h•••@email.cz", "termin", 120, 12, 5.4],
+    ["Ondřej F.", "Kuks", "sklep", "+420 7xx xxx 771", "hotovo", 240, 5],
+    ["Klára M.", "Dvůr Králové n. L., Sadová", "byt", "k•••@email.cz", "hotovo", 400, 9],
+    ["Josef R.", "Bílá Třemešná", "jine", "+420 6xx xxx 019", "zruseno", 300, 2],
+  ];
+  const out = base.map(([name, address, type, contact, status, ageH, photos, inDays], i) => ({
+    id: "demo-" + i, name, address, type, contact, status, photos,
+    mailFailed: i === 1,
+    createdAt: new Date(now - ageH * H),
+    scheduledAt: inDays != null && status === "termin" ? new Date(now + inDays * D) : null,
+  }));
+  // historie pro graf (jen počty, bez osob)
+  out.history = Array.from({ length: 30 }, (_, i) => [0, 1, 0, 2, 1, 0, 3, 1, 1, 0, 2, 4, 1, 0, 1, 2, 0, 1, 3, 2, 0, 1, 1, 2, 0, 3, 1, 2, 1, 4][i]);
+  return out;
+}
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let DATA = [], filter = "vse", query = "";
+
+function left(q) { return q.createdAt.getTime() + D - Date.now(); }
+function clock(ms) {
+  const a = Math.abs(ms), h = Math.floor(a / H), m = Math.floor((a % H) / 6e4);
+  return (ms < 0 ? "−" : "") + (h ? `${h} h ${String(m).padStart(2, "0")} min` : `${m} min`);
+}
+function town(a) { return a.split(",")[0]; }
+
+function render() {
+  const now = new Date();
+  $("#today").textContent = fmt(now, { weekday: "long", day: "numeric", month: "long" });
+  const by = (s) => DATA.filter((q) => q.status === s);
+  const fresh = by("nova").sort((a, b) => left(a) - left(b));
+  const late = fresh.filter((q) => left(q) < 0), warn = fresh.filter((q) => left(q) >= 0 && left(q) < 6 * H);
+
+  $("#navNew").textContent = fresh.length; $("#navNew").hidden = !fresh.length;
+  $("#kNew").textContent = fresh.length;
+  $("#kNewSub").textContent = late.length ? `${late.length} po termínu 24 h` : warn.length ? `${warn.length} do 6 hodin` : fresh.length ? "vše v limitu" : "nic nečeká";
+  $("#kQuoted").textContent = by("naceneno").length;
+  const week = by("termin").filter((q) => q.scheduledAt && q.scheduledAt - now < 7 * D);
+  $("#kWeek").textContent = week.length;
+  $("#kWeekSub").textContent = week[0] ? "nejbližší " + fmt(week[0].scheduledAt, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "volno";
+  $("#kDone").textContent = by("hotovo").length;
+
+  $("#alert").innerHTML = late.length
+    ? `<div class="alert alert--late" role="status"><span class="dot" aria-hidden="true"></span><div><strong>${late.length === 1 ? "1 poptávka" : late.length + " poptávky"} už čeká déle než 24 hodin.</strong><p>Zákazník má slíbenou cenu do 24 hodin – ozvěte se co nejdřív.</p></div><a href="#fronta">Otevřít frontu →</a></div>`
+    : warn.length ? `<div class="alert" role="status"><span class="dot" aria-hidden="true"></span><div><strong>${warn.length === 1 ? "1 poptávce" : warn.length + " poptávkám"} končí 24 h limit do 6 hodin.</strong><p>Pošlete cenu, ať slib platí.</p></div><a href="#fronta">Otevřít frontu →</a></div>` : "";
+
+  $("#queue").innerHTML = fresh.length ? fresh.map((q) => {
+    const ms = left(q), pct = Math.min(100, Math.max(2, (1 - ms / D) * 100));
+    const cls = ms < 0 ? "qi--late" : ms < 6 * H ? "qi--warn" : "";
+    return `<li><a class="qi ${cls}" href="#detail-${q.id}">
+      <div><div class="qi__name">${esc(q.name)} · ${esc(town(q.address))}</div>
+      <div class="qi__meta"><span>${TYPE[q.type]}</span><span>${esc(q.contact)}</span><span class="thumbs" aria-label="${q.photos} fotek">${"<span></span>".repeat(Math.min(3, q.photos))}${q.photos > 3 ? `<span>+${q.photos - 3}</span>` : ""}</span>${q.mailFailed ? '<span class="badge b-err">mail selhal</span>' : ""}</div></div>
+      <div class="qi__clock tnum">${ms < 0 ? "po limitu " + clock(-ms) : clock(ms)}<small>${ms < 0 ? "slib 24 h nesplněn" : "zbývá do 24 h"}</small></div>
+      <span class="bar" aria-hidden="true"><i style="width:${pct}%"></i></span></a></li>`;
+  }).join("") : `<li class="empty"><b>Fronta je prázdná</b>Všechny poptávky mají cenu. Nové se objeví tady.</li>`;
+
+  const ag = by("termin").filter((q) => q.scheduledAt).sort((a, b) => a.scheduledAt - b.scheduledAt).slice(0, 4);
+  $("#agenda").innerHTML = ag.length ? ag.map((q) => `<li><div class="date"><b>${fmt(q.scheduledAt, { day: "numeric" })}</b><span>${fmt(q.scheduledAt, { month: "short" })}</span></div>
+      <div><strong>${esc(q.name)} · ${esc(town(q.address))}</strong><p>${fmt(q.scheduledAt, { weekday: "long", hour: "2-digit", minute: "2-digit" })} · ${TYPE[q.type]}</p></div></li>`).join("")
+    : `<li class="empty"><b>Žádný termín</b>Domluvené termíny se objeví tady.</li>`;
+
+  const hist = DATA.history || Array(30).fill(0), max = Math.max(1, ...hist), w = 300 / 30;
+  $("#chart").innerHTML = hist.map((v, i) => `<rect class="${i === 29 ? "today" : ""}" x="${i * w + 1.5}" y="${120 - (v / max) * 112 - 2}" width="${w - 3}" height="${(v / max) * 112 + 2}" rx="2"><title>${v} poptávek</title></rect>`).join("");
+  const sum = hist.reduce((a, b) => a + b, 0);
+  $("#cSum").textContent = sum; $("#cAvg").textContent = sum ? `≈ ${(sum / 30).toFixed(1).replace(".", ",")} denně` : "zatím nic";
+
+  $("#board").innerHTML = ["nova", "naceneno", "termin", "hotovo"].map((s) => {
+    const list = by(s);
+    return `<div class="col"><div class="col__head"><h3><span class="pin p-${s}" aria-hidden="true"></span>${LABEL[s]}</h3><span class="num tnum">${list.length}</span></div>
+      ${list.slice(0, 3).map((q) => `<a class="mini" href="#detail-${q.id}"><b>${esc(q.name)}</b><span>${esc(town(q.address))} · ${TYPE[q.type]}</span></a>`).join("") || '<p class="col__empty">Prázdné</p>'}
+      ${list.length > 3 ? `<a class="col__more" href="#poptavky">+ další ${list.length - 3} →</a>` : ""}</div>`;
+  }).join("");
+
+  const counts = { vse: DATA.length }; Object.keys(LABEL).forEach((s) => (counts[s] = by(s).length));
+  $("#chips").innerHTML = ["vse", ...Object.keys(LABEL)].map((s) => `<li><button type="button" data-f="${s}" aria-pressed="${filter === s}">${s === "vse" ? "Vše" : LABEL[s]} <span class="n">${counts[s]}</span></button></li>`).join("");
+
+  renderTable();
+}
+
+function hl(text) {
+  const t = esc(text); if (!query) return t;
+  const i = text.toLowerCase().indexOf(query.toLowerCase()); if (i < 0) return t;
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + query.length)) + "</mark>" + esc(text.slice(i + query.length));
+}
+function renderTable() {
+  const q = query.toLowerCase();
+  const rows = DATA.filter((r) => (filter === "vse" || r.status === filter) && (!q || [r.name, r.address, r.contact].some((v) => v.toLowerCase().includes(q))))
+    .sort((a, b) => b.createdAt - a.createdAt);
+  $("#tableWrap").innerHTML = rows.length ? `<table class="tbl"><thead><tr><th>Zákazník</th><th>Stav</th><th class="hide-m">Typ</th><th class="hide-m">Kontakt</th><th class="r hide-m">Fotek</th><th class="r">Přišla</th></tr></thead><tbody>
+    ${rows.map((r) => `<tr data-id="${r.id}"><td><a href="#detail-${r.id}"><div class="nm">${hl(r.name)}</div><div class="sub">${hl(r.address)}</div></a></td>
+      <td><span class="badge b-${r.status}">${LABEL[r.status]}</span>${r.mailFailed ? ' <span class="badge b-err">mail selhal</span>' : ""}</td>
+      <td class="hide-m">${TYPE[r.type]}</td><td class="hide-m">${hl(r.contact)}</td><td class="r tnum hide-m">${r.photos}</td>
+      <td class="r tnum sub">${fmt(r.createdAt, { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit" })}</td></tr>`).join("")}</tbody></table>`
+    : `<div class="empty"><b>${DATA.length ? "Nic nenalezeno" : "Zatím žádné poptávky"}</b>${DATA.length ? "Zkuste jiný výraz nebo zrušte filtr." : "Až zákazník odešle formulář, objeví se tady."}</div>`;
+}
+
+$("#chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; filter = b.dataset.f; render(); });
+$("#q").addEventListener("input", (e) => { query = e.target.value.trim(); renderTable(); });
+document.addEventListener("keydown", (e) => { if (e.key === "/" && document.activeElement !== $("#q")) { e.preventDefault(); $("#q").focus(); } });
+$("#tableWrap").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr && !e.target.closest("a")) location.hash = "detail-" + tr.dataset.id; });
+
+const tw = $("#tw"), twBtn = $("#twBtn");
+twBtn.addEventListener("click", () => { const o = tw.classList.toggle("open"); twBtn.setAttribute("aria-expanded", o); });
+$("#twData").addEventListener("change", (e) => { DATA = dataset(e.target.value); render(); });
+$("#twDensity").addEventListener("change", (e) => (document.documentElement.dataset.density = e.target.value));
+
+DATA = dataset("normal"); render();
+setInterval(render, 60_000); // odpočty běží
+</script>
+</body>
+</html>
