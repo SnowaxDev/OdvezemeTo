@@ -32,8 +32,10 @@ function toRecord(r: Row, photos: NewPhoto[]): InquiryRecord {
   };
 }
 
-const photoCountSql = sql<number>`(select count(*)::int from ${inquiryPhotos} p where p.inquiry_id = ${inquiries.id})`;
-const lastOwnerMailSql = sql<string | null>`(select e.kind from ${inquiryEvents} e where e.inquiry_id = ${inquiries.id} and e.kind like 'mail_owner_%' order by e.id desc limit 1)`;
+// Pozor: ve vnořeném dotazu musí být vnější sloupec plně kvalifikovaný ("inquiries"."id"). Drizzle by ${inquiries.id}
+// vykreslil jen jako "id" a Postgres by ho vzal jako sloupec vnitřní tabulky (bigint) → chyba uuid = bigint.
+const photoCountSql = sql<number>`(select count(*)::int from "inquiry_photos" p where p.inquiry_id = "inquiries"."id")`;
+const lastOwnerMailSql = sql<string | null>`(select e.kind from "inquiry_events" e where e.inquiry_id = "inquiries"."id" and e.kind like 'mail_owner_%' order by e.id desc limit 1)`;
 const summaryFields = {
   id: inquiries.id, createdAt: inquiries.createdAt, status: inquiries.status, type: inquiries.type,
   address: inquiries.address, name: inquiries.name, contact: inquiries.contact, contactKind: inquiries.contactKind,
