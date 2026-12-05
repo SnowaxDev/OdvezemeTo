@@ -31,10 +31,17 @@ const b = await chromium.launch();
 async function shots(url, w) {
   const ctx = await b.newContext({ viewport: { width: w, height: 900 }, reducedMotion: "reduce" });
   const p = await ctx.newPage();
-  await p.goto(url, { waitUntil: "load" });
-  await p.evaluate(() => document.fonts.ready);
-  await p.waitForTimeout(500);
-  const H = await p.evaluate(() => document.documentElement.scrollHeight);
+  // prototyp tahá písma z Google Fonts po síti → počkat na síť, načtení všech řezů a ustálenou výšku stránky
+  // (dřív se občas měřilo před doběhnutím písma a výška prototypu kolísala o desítky px)
+  await p.goto(url, { waitUntil: "networkidle" });
+  await p.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.fonts].map((f) => f.status === "loading" ? f.loaded.catch(() => null) : null)); });
+  let H = 0;
+  for (let i = 0, stable = 0; i < 20 && stable < 3; i++) {
+    await p.waitForTimeout(250);
+    const h = await p.evaluate(() => document.documentElement.scrollHeight);
+    stable = h === H ? stable + 1 : 0;
+    H = h;
+  }
   const bufs = [];
   for (let y = 0; y < H; y += 900) {
     await p.evaluate((v) => window.scrollTo({ top: v, behavior: "instant" }), y);
