@@ -59,14 +59,17 @@ pozůstalost citlivě, vykání s velkým V, česká typografie, nevymýšlet fa
   `admin_login_tokens`; migrace `web/db/migrations` se spouští při buildu (`npm run vercel-build` → `scripts/migrate.mjs`).
 - Server čte env jen přes `process.env` (import.meta.env by zapekl tajné hodnoty do bundlu – ověřeno).
 
-### Admin (`/admin/`, hotový v kódu)
+### Admin (`/admin/`, hotový v kódu, nový dashboard 5. 12. 2026)
+- Dashboard podle schváleného návrhu `web/docs/design/Admin Dashboard v0.html`: tmavý panel, hlídání slibu „cena do 24 hodin“
+  (jen zvýraznění), souhrn, termíny, graf 30 dní, tok zakázek, tabulka s filtrem a hledáním; nový detail (galerie s lightboxem,
+  akční panel). Popis v `web/docs/backend.md` → „Administrace poptávek“.
 - Přihlášení magic linkem (token 15 min, jednorázový, spotřeba až POSTem kvůli prefetchi) nebo záložním heslem; session cookie
   `odv_admin` (HMAC, 7 dní); `src/middleware.ts` chrání `/admin/*` a `/api/admin/*` + kontrola Origin.
 - Přehled s filtrem stavů, detail s galerií, změna stavu/ceny/termínu (přepočet retence), odpověď zákazníkovi s cenou (jen e-mail).
 - Jak přidat admina: `web/docs/backend.md` sekce „Administrace poptávek“.
 
 ### Kvalita a CI (`.github/workflows/ci.yml`)
-- `npx astro check` 0 chyb · `npm run lint:brand` (tests/brand-lint.mjs nad buildem) 0 nálezů · `npm test` 95/95 ·
+- `npx astro check` 0 chyb · `npm run lint:brand` (tests/brand-lint.mjs nad buildem) 0 nálezů · `npm test` 99/99 ·
   `npx playwright test` 106/106 (QA 1440/1024/390, axe WCAG 2.2 AA, interakce z HANDOFF, formulář a admin proti mock API) ·
   job „Vizuální shoda s prototypem“ (`tests/visual-diff.mjs`, hlídá výšky stránek; výjimka GDPR) · Lighthouse (mobil).
 - Statické QA běží přes `tests/serve-static.mjs` (adapter vercel nepodporuje `astro preview`); API testy přes `astro dev --ignore-lock`.

@@ -38,18 +38,43 @@ export class MemoryDb implements Db {
     return this.events.filter((e) => e.inquiryId === inquiryId);
   }
 
+  private summary(r: InquiryRecord): InquirySummary {
+    const lastOwner = this.events.filter((e) => e.inquiryId === r.id && e.kind.startsWith("mail_owner_")).at(-1);
+    return {
+      id: r.id, createdAt: r.createdAt, status: r.status, type: r.type, address: r.address, name: r.name,
+      contact: r.contact, contactKind: r.contactKind, scheduledAt: r.scheduledAt, photoCount: r.photos.length,
+      mailFailed: lastOwner?.kind === "mail_owner_failed",
+    };
+  }
+
   async listInquiries(q: InquiryListQuery) {
+    const term = q.search?.trim().toLocaleLowerCase("cs");
+    const dir = q.oldestFirst ? 1 : -1;
     const all = [...this.inquiries.values()]
       .filter((r) => !r.deletedAt && (!q.status || r.status === q.status))
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-    const items: InquirySummary[] = all.slice(q.offset, q.offset + q.limit).map((r) => {
-      const lastOwner = this.events.filter((e) => e.inquiryId === r.id && e.kind.startsWith("mail_owner_")).at(-1);
-      return {
-        id: r.id, createdAt: r.createdAt, status: r.status, type: r.type, address: r.address, name: r.name,
-        contact: r.contact, contactKind: r.contactKind, photoCount: r.photos.length, mailFailed: lastOwner?.kind === "mail_owner_failed",
-      };
-    });
+      .filter((r) => !term || [r.name, r.address, r.contact].some((v) => v?.toLocaleLowerCase("cs").includes(term)))
+      .sort((a, b) => dir * (a.createdAt.getTime() - b.createdAt.getTime()));
+    const items = all.slice(q.offset, q.offset + q.limit).map((r) => this.summary(r));
     return { items: structuredClone(items), total: all.length };
+  }
+
+  async upcomingScheduled(from: Date, limit: number) {
+    const items = [...this.inquiries.values()]
+      .filter((r) => !r.deletedAt && r.status === "termin" && r.scheduledAt && r.scheduledAt >= from)
+      .sort((a, b) => a.scheduledAt!.getTime() - b.scheduledAt!.getTime())
+      .slice(0, limit).map((r) => this.summary(r));
+    return structuredClone(items);
+  }
+
+  async createdSince(since: Date) {
+    return [...this.inquiries.values()].filter((r) => !r.deletedAt && r.createdAt >= since).map((r) => new Date(r.createdAt));
+  }
+
+  async countStatusChanges(to: InquiryStatus, since: Date) {
+    const ids = new Set(this.events
+      .filter((e) => e.kind === "status_changed" && e.at >= since && (e.payload as { to?: string } | null)?.to === to)
+      .map((e) => e.inquiryId));
+    return ids.size;
   }
 
   async countByStatus() {

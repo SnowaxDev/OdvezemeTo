@@ -1,13 +1,14 @@
 ---
-/** Detail poptávky: údaje, fotky, audit, změna stavu/ceny/termínu a odpověď zákazníkovi s cenou. */
+/** Detail poptávky: fotky, údaje, historie; vpravo akční panel (stav, nacenění, termín) a odpověď zákazníkovi s cenou. */
 import Admin from "../../../layouts/Admin.astro";
 import { getServices } from "../../../lib/server/services";
 import {
   STATUSES, STATUS_LABELS, dateToPragueLocal, defaultReplyText, eventLabel, fmtPrague, isInquiryId,
   saveInquiryChanges, sendReply, setInquiryStatus, LIMITS,
 } from "../../../lib/server/admin/inquiries";
+import { fmtDuration, slaFor } from "../../../lib/server/admin/dashboard";
 import { signPhotoPath } from "../../../lib/server/security";
-import { typeLabel } from "../../../lib/server/mail/templates";
+import { guessTown, typeLabel } from "../../../lib/server/mail/templates";
 
 export const prerender = false;
 
@@ -42,7 +43,7 @@ if (Astro.request.method === "POST") {
   }
 }
 
-const inq = await services.db.getInquiry(id);
+const [inq, counts] = await Promise.all([services.db.getInquiry(id), services.db.countByStatus()]);
 if (!inq || inq.deletedAt) return notFound();
 const events = await services.db.listEvents(id);
 const now = services.now();
@@ -53,19 +54,38 @@ const saved = Astro.url.searchParams.has("ulozeno");
 const sent = Astro.url.searchParams.has("odeslano");
 const telHref = inq.contactKind === "phone" && inq.contact ? `tel:${inq.contact.replace(/\s/g, "")}` : "";
 const smsHref = telHref ? telHref.replace("tel:", "sms:") : "";
+const mailHref = inq.contactKind === "email" && inq.contact ? `mailto:${inq.contact}` : "";
 const curStatus = formDraft?.status ?? inq.status;
 const replied = events.some((e) => e.kind === "reply_sent");
+const lastOwnerMail = events.filter((e) => e.kind.startsWith("mail_owner_")).at(-1);
+const sla = inq.status === "nova" ? slaFor(inq.createdAt, now) : null;
+const KEY_EVENTS = new Set(["created", "status_changed", "reply_sent"]);
+const timeline = [...events].reverse();
 ---
-<Admin title={`Poptávka – ${inq.name ?? ""}`}>
-  <p><a class="adm-back" href="/admin/">← Všechny poptávky</a></p>
-  <div class="adm-head">
-    <p class="eyebrow">Poptávka · {fmtPrague(inq.createdAt)}</p>
-    <h1>{inq.name}</h1>
-    <p class="adm-badges" style="justify-content:flex-start">
-      <span class={`adm-badge adm-badge--${inq.status}`}>{STATUS_LABELS[inq.status]}</span>
-      {replied && <span class="adm-badge">odpověď odeslána</span>}
-    </p>
-  </div>
+<Admin title={`Poptávka – ${inq.name ?? ""}`} newCount={counts.nova}>
+  <p><a class="adm-back" href="/admin/">← Přehled poptávek</a></p>
+
+  <header class="adm-dhead">
+    <div>
+      <p class="eyebrow">Poptávka · přijata {fmtPrague(inq.createdAt)}</p>
+      <h1>{inq.name}</h1>
+      <div class="adm-badges">
+        <span class={`adm-badge adm-badge--${inq.status}`} data-status-badge>{STATUS_LABELS[inq.status]}</span>
+        {replied && <span class="adm-badge">odpověď odeslána</span>}
+        {lastOwnerMail?.kind === "mail_owner_failed" && <span class="adm-badge adm-badge--err">mail majiteli selhal</span>}
+        {sla && (
+          <span class:list={["adm-sla", `adm-sla--${sla.state}`]}>
+            {sla.leftMs < 0 ? `24h limit vypršel před ${fmtDuration(sla.leftMs)}` : `do slíbené ceny zbývá ${fmtDuration(sla.leftMs)}`}
+          </span>
+        )}
+      </div>
+    </div>
+    <div class="adm-quick">
+      {telHref && <a class="btn btn--sm" href={telHref}>Zavolat {inq.contact}</a>}
+      {smsHref && <a class="btn btn--sm btn--ghost" href={smsHref}>Napsat SMS</a>}
+      {mailHref && <a class="btn btn--sm btn--ghost" href="#odpoved">Odpovědět e-mailem</a>}
+    </div>
+  </header>
 
   {saved && <p class="adm-flash adm-flash--ok" role="status">Uloženo.</p>}
   {sent && (
@@ -81,43 +101,54 @@ const replied = events.some((e) => e.kind === "reply_sent");
   )}
   {error && <p class="adm-flash adm-flash--err" role="alert">{error}</p>}
 
-  <div class="adm-grid">
-    <div class="adm-col">
-      <section class="adm-card" aria-labelledby="h-udaje">
-        <h2 id="h-udaje">Údaje</h2>
-        <dl class="adm-dl">
-          <dt>Typ</dt><dd>{typeLabel(inq.type)}</dd>
-          <dt>Adresa</dt><dd>{inq.address}</dd>
-          <dt>Patro a výtah</dt><dd>{inq.floor || "–"}</dd>
-          <dt>Jméno</dt><dd>{inq.name}</dd>
-          <dt>Kontakt</dt>
-          <dd>{inq.contactKind === "email" ? <a href={`mailto:${inq.contact}`}>{inq.contact}</a> : <a href={telHref}>{inq.contact}</a>}</dd>
-          <dt>Poznámka</dt><dd>{inq.note || "–"}</dd>
-          <dt>Odesláno ze stránky</dt><dd>{inq.sourcePage || "–"}</dd>
-          <dt>Souhlas</dt><dd>{fmtPrague(inq.consentAt)} (verze {inq.consentTextVersion})</dd>
-          <dt>Uchováváme do</dt><dd>{fmtPrague(inq.retentionUntil, { dateStyle: "long" })}</dd>
-        </dl>
-      </section>
-
+  <div class="adm-detail">
+    <div class="adm-detail__main">
       <section class="adm-card adm-o-fotky" aria-labelledby="h-fotky">
-        <h2 id="h-fotky">Fotky ({photos.length})</h2>
+        <div class="adm-card__head"><h2 id="h-fotky">Fotky ({photos.length})</h2>{photos.length > 0 && <small>klikem zvětšíte</small>}</div>
         {photos.length ? (
-          <ul class="adm-gallery">
+          <ul class="adm-gallery" data-gallery>
             {photos.map((p) => (
-              <li><a href={p.href} target="_blank" rel="noopener"><img src={p.href} alt={`Fotka ${p.n}`} loading="lazy" decoding="async" width={p.width ?? 400} height={p.height ?? 300}></a></li>
+              <li>
+                <a href={p.href} target="_blank" rel="noopener" data-n={p.n}>
+                  <img src={p.href} alt={`Fotka ${p.n} z ${photos.length}`} loading={p.n > 5 ? "lazy" : "eager"} decoding="async" width={p.width ?? 400} height={p.height ?? 300}>
+                  <span class="adm-gallery__n" aria-hidden="true">{p.n}</span>
+                </a>
+              </li>
             ))}
           </ul>
-        ) : <p class="adm-note">Zákazník neposlal žádné fotky.</p>}
+        ) : <p class="adm-empty"><b>Bez fotek</b>Zákazník neposlal žádné fotky – pro nacenění se mu ozvěte.</p>}
+      </section>
+
+      <section class="adm-card adm-o-udaje" aria-labelledby="h-udaje">
+        <h2 id="h-udaje">Údaje</h2>
+        <dl class="adm-facts">
+          <div><dt>Co vyklízet</dt><dd>{typeLabel(inq.type)}</dd></div>
+          <div><dt>Obec</dt><dd>{inq.address ? guessTown(inq.address) : "–"}</dd></div>
+          <div class="wide"><dt>Adresa</dt><dd>{inq.address}</dd></div>
+          <div><dt>Patro a výtah</dt><dd>{inq.floor || "–"}</dd></div>
+          <div><dt>Kontakt</dt><dd>{mailHref ? <a href={mailHref}>{inq.contact}</a> : <a href={telHref}>{inq.contact}</a>}</dd></div>
+        </dl>
+        {inq.note ? (
+          <div class="adm-stack" style="gap:6px">
+            <h3 class="adm-note" style="font-family:var(--f-head);font-weight:700">Poznámka zákazníka</h3>
+            <p class="adm-quote">{inq.note}</p>
+          </div>
+        ) : <p class="adm-note">Zákazník nenapsal poznámku.</p>}
+        <p class="adm-tech">
+          <span>Odesláno ze stránky: {inq.sourcePage || "–"}</span>
+          <span>Souhlas: {fmtPrague(inq.consentAt)} (verze {inq.consentTextVersion})</span>
+          <span>Uchováváme do: {fmtPrague(inq.retentionUntil, { dateStyle: "long" })}</span>
+        </p>
       </section>
 
       <section class="adm-card adm-o-log" aria-labelledby="h-log">
-        <h2 id="h-log">Historie</h2>
-        <ol class="adm-log">
-          {events.map((e) => {
+        <div class="adm-card__head"><h2 id="h-log">Historie</h2><small>nejnovější nahoře</small></div>
+        <ol class="adm-log" reversed>
+          {timeline.map((e) => {
             const l = eventLabel(e);
             const isErr = e.kind.endsWith("_failed");
             return (
-              <li>
+              <li class:list={{ "is-key": KEY_EVENTS.has(e.kind), "is-err": isErr }}>
                 <time datetime={new Date(e.at).toISOString()}>{fmtPrague(e.at)}</time>
                 <span class={isErr ? "adm-log__err" : undefined}>{l.title}</span>
                 {l.detail && <details><summary>{e.kind === "reply_sent" ? "Text odpovědi" : "Podrobnosti"}</summary><pre>{l.detail}</pre></details>}
@@ -128,17 +159,19 @@ const replied = events.some((e) => e.kind === "reply_sent");
       </section>
     </div>
 
-    <div class="adm-col">
+    <aside class="adm-detail__side" aria-label="Akce">
       <section class="adm-card adm-o-stav" aria-labelledby="h-stav">
         <h2 id="h-stav">Stav a nacenění</h2>
         <form class="form" method="post" action={self}>
           <input type="hidden" name="akce" value="ulozit">
-          <div class="field">
-            <label for="f-stav">Stav</label>
-            <select class="select" id="f-stav" name="stav">
-              {STATUSES.map((s) => <option value={s} selected={curStatus === s}>{STATUS_LABELS[s]}</option>)}
-            </select>
-          </div>
+          <fieldset class="adm-seg">
+            <legend>Stav</legend>
+            <div class="adm-seg__opts">
+              {STATUSES.map((s) => (
+                <label><input type="radio" name="stav" value={s} checked={curStatus === s}><span class={`s-${s}`}>{STATUS_LABELS[s]}</span></label>
+              ))}
+            </div>
+          </fieldset>
           <div class="field">
             <label for="f-cena">Poznámka k ceně <span class="opt">(interní)</span></label>
             <textarea class="textarea" id="f-cena" name="cena" maxlength={LIMITS.priceNote} placeholder="Co a za kolik jsme nacenili">{formDraft?.priceNote ?? inq.priceNote ?? ""}</textarea>
@@ -151,7 +184,7 @@ const replied = events.some((e) => e.kind === "reply_sent");
         </form>
       </section>
 
-      <section class="adm-card adm-o-odpoved" aria-labelledby="h-odpoved">
+      <section class="adm-card adm-o-odpoved" id="odpoved" aria-labelledby="h-odpoved">
         <h2 id="h-odpoved">Odpověď zákazníkovi</h2>
         {inq.contactKind === "email" ? (
           <form class="form" method="post" action={self}>
@@ -165,7 +198,7 @@ const replied = events.some((e) => e.kind === "reply_sent");
           </form>
         ) : (
           <div class="form">
-            <p>Zákazník nechal telefon. Zavolejte nebo napište SMS.</p>
+            <p>Zákazník nechal telefon. Zavolejte nebo napište SMS a cenu si poznamenejte do poznámky k ceně.</p>
             <div class="adm-actions">
               <a class="btn" href={telHref}>Zavolat {inq.contact}</a>
               <a class="btn btn--ghost" href={smsHref}>Napsat SMS</a>
@@ -173,6 +206,60 @@ const replied = events.some((e) => e.kind === "reply_sent");
           </div>
         )}
       </section>
-    </div>
+    </aside>
   </div>
+
+  {photos.length > 0 && (
+    <dialog class="adm-lb" aria-label="Fotky poptávky">
+      <div class="adm-lb__in">
+        <div class="adm-lb__bar">
+          <span data-lb-count aria-live="polite"></span>
+          <span style="display:flex;gap:16px;align-items:center">
+            <a data-lb-open href="#" target="_blank" rel="noopener">Otevřít originál</a>
+            <button class="adm-lb__close" type="button" data-lb-close>Zavřít</button>
+          </span>
+        </div>
+        <button type="button" data-lb-prev aria-label="Předchozí fotka">←</button>
+        <img data-lb-img alt="">
+        <button type="button" data-lb-next aria-label="Další fotka">→</button>
+      </div>
+    </dialog>
+  )}
 </Admin>
+
+<script>
+  // Lightbox fotek (bez JS se fotka otevře v nové záložce). Šipky ←/→, Esc zavře.
+  const gallery = document.querySelector<HTMLElement>("[data-gallery]");
+  const dlg = document.querySelector<HTMLDialogElement>(".adm-lb");
+  if (gallery && dlg && typeof dlg.showModal === "function") {
+    const links = [...gallery.querySelectorAll<HTMLAnchorElement>("a[data-n]")];
+    const img = dlg.querySelector<HTMLImageElement>("[data-lb-img]")!;
+    const count = dlg.querySelector<HTMLElement>("[data-lb-count]")!;
+    const open = dlg.querySelector<HTMLAnchorElement>("[data-lb-open]")!;
+    let i = 0;
+    const show = (n: number) => {
+      i = (n + links.length) % links.length;
+      img.src = links[i]!.href;
+      img.alt = `Fotka ${i + 1} z ${links.length}`;
+      open.href = links[i]!.href;
+      count.textContent = `Fotka ${i + 1} z ${links.length}`;
+    };
+    gallery.addEventListener("click", (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a[data-n]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      show(links.indexOf(a));
+      dlg.showModal();
+    });
+    dlg.querySelector("[data-lb-prev]")!.addEventListener("click", () => show(i - 1));
+    dlg.querySelector("[data-lb-next]")!.addEventListener("click", () => show(i + 1));
+    dlg.querySelector("[data-lb-close]")!.addEventListener("click", () => dlg.close());
+    dlg.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") show(i - 1);
+      if (e.key === "ArrowRight") show(i + 1);
+    });
+    dlg.addEventListener("click", (e) => { if (e.target === dlg || (e.target as HTMLElement).classList.contains("adm-lb__in")) dlg.close(); });
+    const hide = links.length < 2;
+    dlg.querySelectorAll<HTMLElement>("[data-lb-prev],[data-lb-next]").forEach((b) => (b.style.visibility = hide ? "hidden" : ""));
+  }
+</script>

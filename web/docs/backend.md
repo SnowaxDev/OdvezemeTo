@@ -154,11 +154,22 @@ Stránky jsou SSR (`prerender = false`), do `dist/client` se nedostanou (brand l
 
 ### Funkce
 
-- **Přehled** `/admin/`: nejnovější nahoře, filtr podle stavu s počty (`?stav=nova|naceneno|termin|hotovo|zruseno`), stránkování po 30 (`?strana=2`), štítek „mail selhal“, když poslední e-mail majiteli skončil chybou. Anonymizované poptávky (po retenci) se nezobrazují.
-- **Detail** `/admin/poptavka/<id>/`: všechna pole, fotky (podepsané odkazy `/api/foto/…` platné 1 den), historie (`inquiry_events`) česky.
-  - Stav, interní poznámka k ceně (`price_note`) a termín (`scheduled_at`, zadává se v čase Europe/Prague). Při změně stavu se přepočítá `retention_until` (hotovo = 24 měsíců od dokončení, jinak 12 měsíců od vytvoření) a zapíše se `status_changed` s e-mailem admina; změna ceny/termínu = událost `updated`.
+- **Přehled** `/admin/` (dashboard, tmavý postranní panel, design „Noc & světlo“; návrh `docs/design/Admin Dashboard v0.html`):
+  - **Slib „cena do 24 hodin“** – fronta nových poptávek, nejdéle čekající nahoře, odpočet do 24 h a lišta uběhlého limitu
+    (pod 6 h zvýrazněno, po limitu červeně + text). Nad souhrnem pruh upozornění, když nějaké poptávce limit končí / vypršel.
+    Jen zvýraznění – nic se neposílá. Logika `src/lib/server/admin/dashboard.ts` (`slaFor`, `SLA_MS`, `SLA_WARN_MS`).
+  - Souhrn: čeká na cenu, naceněno, termíny do 7 dní (nejbližší), hotovo za 30 dní (přechody do „hotovo“ podle auditu).
+  - Nejbližší termíny (stav Termín, `scheduled_at` od teď), graf počtu poptávek po dnech za 30 dní (SVG, Europe/Prague),
+    tok zakázek (Nová → Naceněno → Termín → Hotovo, 3 nejnovější + počet).
+  - Tabulka všech poptávek: filtr podle stavu (`?stav=`), hledání ve jménu, adrese a kontaktu (`?q=`, GET formulář, funguje
+    bez JS, zvýraznění shody), stránkování po 30 (`?strana=`), štítek „mail selhal“. Klávesa `/` = hledat, klik na řádek = detail.
+    Anonymizované poptávky (po retenci) se nezobrazují.
+- **Detail** `/admin/poptavka/<id>/`: hlavička se stavem, odpočtem 24 h (u nových) a rychlými akcemi (Zavolat / SMS / Odpovědět).
+  Vlevo fotky (první velká, lightbox se šipkami, bez JS nová záložka; podepsané odkazy `/api/foto/…` platné 1 den), údaje
+  a historie (`inquiry_events`, nejnovější nahoře). Vpravo (na desktopu přilepený) akční panel:
+  - Stav (přepínač, funguje bez JS), interní poznámka k ceně (`price_note`) a termín (`scheduled_at`, čas Europe/Prague). Při změně stavu se přepočítá `retention_until` (hotovo = 24 měsíců od dokončení, jinak 12 měsíců od vytvoření) a zapíše se `status_changed` s e-mailem admina; změna ceny/termínu = událost `updated`.
   - **Odpověď zákazníkovi s cenou** (jen e-mailový kontakt): předvyplněná šablona, majitel doplní cenu a termín (text s „…“ se neodešle), odešle se přes Resend s Reply-To = `OWNER_EMAIL`, události `reply_sent` (s textem) / `reply_failed`. Po odeslání stránka nabídne přepnout stav na Naceněno. U telefonního kontaktu jsou místo formuláře tlačítka Zavolat / SMS.
-  - Formuláře fungují bez JavaScriptu (POST na stejnou stránku, po úspěchu přesměrování 303).
+  - Na mobilu pořadí: fotky, údaje, stav, odpověď, historie. Formuláře fungují bez JavaScriptu (POST na stejnou stránku, po úspěchu přesměrování 303).
 
 ### Jak přidat admina
 

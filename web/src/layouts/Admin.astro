@@ -1,11 +1,22 @@
 ---
-/** Layout administrace: bez veřejné hlavičky/patičky a bez skriptů webu. Stránky jsou SSR (prerender = false). */
+/** Layout administrace: tmavý postranní panel (přihlášený) / jednoduchá lišta (přihlášení). Bez veřejné hlavičky a skriptů webu. */
 import "../styles/global.css";
 import "../styles/admin.css";
 
-interface Props { title: string }
-const { title } = Astro.props;
+interface Props {
+  title: string;
+  /** aktivní položka navigace */
+  nav?: "prehled" | "nove" | "terminy";
+  /** počet nových poptávek do štítku v navigaci */
+  newCount?: number;
+}
+const { title, nav, newCount } = Astro.props;
 const email = Astro.locals.admin?.email;
+const items = [
+  { key: "prehled", href: "/admin/", label: "Přehled", icon: "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" },
+  { key: "nove", href: "/admin/?stav=nova#poptavky", label: "K nacenění", icon: "M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5" },
+  { key: "terminy", href: "/admin/?stav=termin#poptavky", label: "Termíny", icon: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5" },
+] as const;
 ---
 <!doctype html>
 <html lang="cs">
@@ -17,21 +28,44 @@ const email = Astro.locals.admin?.email;
 <title>{title} – administrace OdvezemeTo.cz</title>
 <link rel="icon" href="/assets/odvezemeto-brand/icon.svg" type="image/svg+xml">
 </head>
-<body class="adm">
+<body class:list={["adm", { "adm-plain": !email }]}>
 <a class="skip" href="#obsah">Přeskočit na obsah</a>
-<header class="adm-bar">
-  <div class="wrap adm-bar__in">
-    <a class="adm-logo" href="/admin/">Odveze<span>meTo.cz</span> <small>administrace</small></a>
-    {email && (
-      <form class="adm-bar__out" method="post" action="/api/admin/odhlasit">
-        <span class="adm-bar__who">{email}</span>
-        <button class="btn btn--sm btn--light" type="submit">Odhlásit</button>
+{email ? (
+  <div class="adm-app">
+    <aside class="adm-side" aria-label="Administrace">
+      <a class="adm-logo" href="/admin/">
+        <img src="/assets/odvezemeto-brand/logo-on-ink.png" alt="OdvezemeTo.cz – přehled" width="944" height="128">
+        <small>Administrace</small>
+      </a>
+      <nav aria-label="Hlavní navigace">
+        <ul class="adm-nav">
+          {items.map((i) => (
+            <li>
+              <a href={i.href} aria-current={nav === i.key ? "page" : undefined}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d={i.icon} /></svg>
+                <span class="lbl">{i.label}</span>
+                {i.key === "nove" && newCount ? <span class="n" aria-label={`${newCount} nových`}>{newCount}</span> : null}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <form class="adm-side__foot" method="post" action="/api/admin/odhlasit">
+        <div class="adm-who"><span class="adm-avatar" aria-hidden="true">{email.slice(0, 1)}</span><span class="adm-who__mail">{email}</span></div>
+        <button class="adm-logout" type="submit">Odhlásit se <span class="arr" aria-hidden="true">→</span></button>
       </form>
-    )}
+    </aside>
+    <main id="obsah" tabindex="-1" class="adm-main">
+      <slot />
+    </main>
   </div>
-</header>
-<main id="obsah" tabindex="-1" class="wrap adm-main">
-  <slot />
-</main>
+) : (
+  <>
+    <header class="adm-topbar"><img src="/assets/odvezemeto-brand/logo-on-ink.png" alt="OdvezemeTo.cz" width="944" height="128"></header>
+    <main id="obsah" tabindex="-1" class="adm-main">
+      <slot />
+    </main>
+  </>
+)}
 </body>
 </html>

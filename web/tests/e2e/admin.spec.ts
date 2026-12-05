@@ -2,6 +2,7 @@
 // Admin v mock režimu: admin@example.test (bez ADMIN_EMAILS). Magic link se čte z /api/dev/mock-maily.
 import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
 import sharp from "sharp";
+import AxeBuilder from "@axe-core/playwright";
 import { API_PORT } from "../../playwright.config";
 
 const BASE = `http://localhost:${API_PORT}`;
@@ -32,6 +33,13 @@ async function seed(request: APIRequestContext, jmeno: string, kontakt: string, 
 async function noOverflow(page: Page) {
   const w = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(w).toBeLessThanOrEqual(390);
+}
+
+async function axe(page: Page) {
+  const res = await new AxeBuilder({ page: page as any }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .exclude("astro-dev-toolbar").analyze();
+  const bad = res.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(bad.map((v) => `${v.id}: ${v.help} → ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
 
 async function login(page: Page) {
@@ -83,29 +91,51 @@ test("přihlášení, přehled, filtr, detail, odpověď, změna stavu, odhláš
   await expect(page.getByRole("button", { name: "Přihlásit se" })).toBeVisible();
   await page.getByRole("button", { name: "Přihlásit se" }).click();
   await expect(page).toHaveURL(/\/admin\/$/);
-  await expect(page.locator("main h1")).toHaveText("Poptávky");
-  await expect(page.locator(".adm-bar__who")).toHaveText(ADMIN);
+  await expect(page.locator("main h1")).toHaveText("Přehled poptávek");
+  await expect(page.locator(".adm-who__mail")).toHaveText(ADMIN);
   // odkaz je jednorázový
   const again = await page.request.post("/admin/overit/", { form: { t: new URL(verify, BASE).searchParams.get("t")! }, headers: { origin: BASE }, maxRedirects: 0 });
   expect(again.status()).toBe(200);
   expect(await again.text()).toContain("Odkaz už neplatí");
 
   // přehled
-  await expect(page.locator(".adm-item", { hasText: EMAIL_NAME })).toBeVisible();
-  await expect(page.locator(".adm-item", { hasText: PHONE_NAME })).toContainText("Fotek: 0");
+  const row = (name: string) => page.locator(".adm-table tbody tr", { hasText: name });
+  await expect(row(EMAIL_NAME)).toBeVisible();
+  // fronta „cena do 24 hodin“: nové poptávky s odpočtem a počtem fotek
+  await expect(page.locator(".adm-qi", { hasText: PHONE_NAME })).toContainText("0 fotek");
+  await expect(page.locator(".adm-qi", { hasText: EMAIL_NAME })).toContainText("zbývá do 24 h");
+  await expect(page.locator(".adm-kpi--hero .adm-kpi__val")).not.toHaveText("0");
+  await axe(page);
+  // hledání (bez JS jde o GET formulář)
+  await page.locator("#adm-q").fill(PHONE_NAME);
+  await page.locator("#adm-q").press("Enter");
+  await expect(page).toHaveURL(/q=Karel/);
+  await expect(row(PHONE_NAME)).toBeVisible();
+  await expect(row(EMAIL_NAME)).toHaveCount(0);
+  await expect(page.locator(".adm-table mark").first()).toHaveText(PHONE_NAME);
+  await page.getByRole("link", { name: "Zrušit hledání" }).click();
+  await expect(row(EMAIL_NAME)).toBeVisible();
   await noOverflow(page);
   await page.locator(".adm-filter a", { hasText: "Termín" }).click();
   await expect(page).toHaveURL(/stav=termin/);
-  await expect(page.locator(".adm-item", { hasText: EMAIL_NAME })).toHaveCount(0);
+  await expect(row(EMAIL_NAME)).toHaveCount(0);
   await page.locator(".adm-filter a", { hasText: "Nová" }).click();
   await expect(page.locator(".adm-filter a[aria-current=page]")).toContainText("Nová");
 
   // detail – e-mailový kontakt: fotka, odpověď s cenou, přepnutí na Naceněno
-  await page.locator(".adm-item", { hasText: EMAIL_NAME }).click();
+  await page.locator(".adm-table__name", { hasText: EMAIL_NAME }).click();
   await expect(page.locator("main h1")).toHaveText(EMAIL_NAME);
   const img = page.locator(".adm-gallery img").first();
   await expect(img).toBeVisible();
   await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator(".adm-sla")).toContainText("do slíbené ceny zbývá");
+  await axe(page);
+  // lightbox fotek
+  await page.locator(".adm-gallery a").first().click();
+  await expect(page.locator(".adm-lb")).toBeVisible();
+  await expect(page.locator("[data-lb-count]")).toHaveText("Fotka 1 z 1");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".adm-lb")).toBeHidden();
   await expect(page.locator(".adm-log")).toContainText("Poptávka přijata");
   await noOverflow(page);
 
@@ -123,24 +153,27 @@ test("přihlášení, přehled, filtr, detail, odpověď, změna stavu, odhláš
   expect(reply.to).toBe(`eva.${suffix}@example.com`);
   expect(reply.text).toContain("7 900 Kč");
   await page.getByRole("button", { name: "Přepnout stav na Naceněno" }).click();
-  await expect(page.locator(".adm-head .adm-badge").first()).toHaveText("Naceněno");
+  await expect(page.locator("[data-status-badge]")).toHaveText("Naceněno");
+  await expect(page.locator(".adm-sla")).toHaveCount(0);
   await expect(page.locator(".adm-log")).toContainText(`Stav: Nová → Naceněno (${ADMIN})`);
   await expect(page.locator(".adm-log")).toContainText("Odpověď s cenou odeslána");
 
   // detail – telefon: místo formuláře tel: a změna stavu s termínem
   await page.goto("/admin/");
-  await page.locator(".adm-item", { hasText: PHONE_NAME }).click();
+  await page.locator(".adm-table__name", { hasText: PHONE_NAME }).click();
   await expect(page.locator("#f-text")).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /Zavolat/ })).toHaveAttribute("href", "tel:+420603111222");
-  await page.locator("#f-stav").selectOption("termin");
+  await expect(page.getByRole("link", { name: /Zavolat/ }).first()).toHaveAttribute("href", "tel:+420603111222");
+  await page.getByRole("radio", { name: "Termín" }).check();
   await page.locator("#f-cena").fill("Byt 2+1, 6 500 Kč");
   await page.locator("#f-termin").fill("2026-12-15T08:00");
   await page.getByRole("button", { name: "Uložit" }).click();
   await expect(page.getByRole("status")).toHaveText("Uloženo.");
   await expect(page.locator("#f-termin")).toHaveValue("2026-12-15T08:00");
   await expect(page.locator(".adm-log")).toContainText("Stav: Nová → Termín");
+  await expect(page.getByRole("radio", { name: "Termín" })).toBeChecked();
   await page.goto("/admin/?stav=termin");
-  await expect(page.locator(".adm-item", { hasText: PHONE_NAME })).toBeVisible();
+  await expect(row(PHONE_NAME)).toBeVisible();
+  await expect(page.locator(".adm-agenda", { hasText: PHONE_NAME })).toBeVisible();
 
   // odhlášení
   await page.getByRole("button", { name: "Odhlásit" }).click();

@@ -56,12 +56,21 @@ export interface InquirySummary {
   name: string | null;
   contact: string | null;
   contactKind: ContactKind | null;
+  scheduledAt: Date | null;
   photoCount: number;
   /** poslední událost mail_owner_* skončila chybou */
   mailFailed: boolean;
 }
 
-export interface InquiryListQuery { status?: InquiryStatus; limit: number; offset: number }
+export interface InquiryListQuery {
+  status?: InquiryStatus;
+  /** hledání v jménu, adrese a kontaktu (bez ohledu na velikost písmen) */
+  search?: string;
+  /** nejstarší nahoře (fronta „čeká na cenu“); výchozí je nejnovější nahoře */
+  oldestFirst?: boolean;
+  limit: number;
+  offset: number;
+}
 
 /** Změny z administrace; undefined = beze změny. */
 export interface InquiryPatch {
@@ -92,6 +101,12 @@ export interface AdminRepo {
   listInquiries(q: InquiryListQuery): Promise<{ items: InquirySummary[]; total: number }>;
   /** Počty neanonymizovaných poptávek podle stavu. */
   countByStatus(): Promise<Record<InquiryStatus, number>>;
+  /** Poptávky ve stavu „termin“ s termínem od `from`, nejbližší nahoře. */
+  upcomingScheduled(from: Date, limit: number): Promise<InquirySummary[]>;
+  /** Časy vzniku neanonymizovaných poptávek od `since` (graf za 30 dní). */
+  createdSince(since: Date): Promise<Date[]>;
+  /** Počet poptávek, které od `since` přešly do stavu `to` (podle auditu). */
+  countStatusChanges(to: InquiryStatus, since: Date): Promise<number>;
   /** Uloží změny a zapíše události (status_changed / updated) s autorem. */
   patchInquiry(id: string, patch: InquiryPatch, author: string): Promise<void>;
   createLoginToken(tokenHash: string, email: string, expiresAt: Date, now: Date): Promise<void>;

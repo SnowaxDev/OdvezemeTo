@@ -268,3 +268,80 @@ describe("odpověď zákazníkovi s cenou", () => {
     expect((await s.db.listEvents(id)).at(-1)!.kind).toBe("reply_failed");
   });
 });
+
+describe("dashboard administrace", () => {
+  it("slib 24 h: ok / warn (< 6 h) / late, procento uběhlého limitu", async () => {
+    const { slaFor, fmtDuration } = await import("../../src/lib/server/admin/dashboard");
+    const now = new Date("2026-12-05T12:00:00Z");
+    const h = (n: number) => new Date(now.getTime() - n * 3_600_000);
+    expect(slaFor(h(1), now)).toMatchObject({ state: "ok", elapsedPct: 4 });
+    expect(slaFor(h(20), now).state).toBe("warn");
+    const late = slaFor(h(26), now);
+    expect(late.state).toBe("late");
+    expect(late.elapsedPct).toBe(100);
+    expect(fmtDuration(late.leftMs)).toBe("2 h 00 min");
+    expect(fmtDuration(5 * 60_000)).toBe("5 min");
+  });
+
+  it("graf: počty po dnech v Europe/Prague, poslední prvek je dnes", async () => {
+    const { dailyCounts } = await import("../../src/lib/server/admin/dashboard");
+    const now = new Date("2026-12-05T10:00:00Z");
+    const d = dailyCounts([
+      new Date("2026-12-05T08:00:00Z"),
+      new Date("2026-12-04T23:30:00Z"), // v Praze už 5. 12. 0:30
+      new Date("2026-12-04T12:00:00Z"),
+      new Date("2026-10-01T12:00:00Z"), // mimo okno
+    ], now);
+    expect(d).toHaveLength(30);
+    expect(d.at(-1)).toBe(2);
+    expect(d.at(-2)).toBe(1);
+    expect(d.reduce((a, b) => a + b, 0)).toBe(3);
+  });
+
+  it("hledání, nejstarší nahoře, nejbližší termíny, přechody do Hotovo", async () => {
+    const s = adminServices({ MOCK_RATE_LIMIT_SCALE: "10" });
+    const a = await createInquiry(s, { jmeno: "Alena Nováková", kontakt: "alena@example.cz" });
+    const b = await createInquiry(s, { jmeno: "Bohouš 100%_test", adresa: "Hořice, Husova 1" });
+    const c = await createInquiry(s, { jmeno: "Cyril" });
+    s.db.inquiries.get(a)!.createdAt = new Date(Date.now() - 3000);
+    s.db.inquiries.get(b)!.createdAt = new Date(Date.now() - 2000);
+
+    const find = async (q: string) => (await s.db.listInquiries({ search: q, limit: 30, offset: 0 })).items.map((i) => i.name);
+    expect(await find("NOVÁK")).toEqual(["Alena Nováková"]);
+    expect(await find("hořice")).toEqual(["Bohouš 100%_test"]);
+    expect(await find("ALENA@")).toEqual(["Alena Nováková"]);
+    expect(await find("100%_")).toEqual(["Bohouš 100%_test"]);
+    expect(await find("nikdo")).toEqual([]);
+    expect((await s.db.listInquiries({ status: "nova", oldestFirst: true, limit: 30, offset: 0 })).items.map((i) => i.id)).toEqual([a, b, c]);
+
+    const soon = new Date(Date.now() + 86_400_000);
+    const later = new Date(Date.now() + 3 * 86_400_000);
+    await saveInquiryChanges(s, a, { status: "termin", scheduledAt: dateToPragueLocal(later) }, ADMIN);
+    await saveInquiryChanges(s, b, { status: "termin", scheduledAt: dateToPragueLocal(soon) }, ADMIN);
+    const up = await s.db.upcomingScheduled(new Date(), 5);
+    expect(up.map((i) => i.id)).toEqual([b, a]);
+    expect(up[0]!.scheduledAt).toBeInstanceOf(Date);
+
+    await saveInquiryChanges(s, c, { status: "hotovo" }, ADMIN);
+    await saveInquiryChanges(s, c, { status: "naceneno" }, ADMIN);
+    await saveInquiryChanges(s, c, { status: "hotovo" }, ADMIN);
+    expect(await s.db.countStatusChanges("hotovo", new Date(Date.now() - 60_000))).toBe(1);
+    expect(await s.db.countStatusChanges("hotovo", new Date(Date.now() + 60_000))).toBe(0);
+    expect(await s.db.createdSince(new Date(Date.now() - 86_400_000))).toHaveLength(3);
+  });
+
+  it("loadDashboard: fronta se stavem limitu, týdenní termíny a tok zakázek", async () => {
+    const { loadDashboard } = await import("../../src/lib/server/admin/dashboard");
+    const s = adminServices({ MOCK_RATE_LIMIT_SCALE: "10" });
+    const a = await createInquiry(s, { jmeno: "Stará" });
+    await createInquiry(s, { jmeno: "Nová" });
+    s.db.inquiries.get(a)!.createdAt = new Date(Date.now() - 30 * 3_600_000);
+    const d = await loadDashboard(s);
+    expect(d.queue.map((q) => q.name)).toEqual(["Stará", "Nová"]);
+    expect(d.queue[0]!.sla.state).toBe("late");
+    expect(d.late).toBe(1);
+    expect(d.board.nova).toHaveLength(2);
+    expect(d.daily.reduce((x, y) => x + y, 0)).toBe(2);
+    expect(d.weekCount).toBe(0);
+  });
+});

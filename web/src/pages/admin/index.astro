@@ -1,75 +1,273 @@
 ---
-/** Přehled poptávek: nejnovější nahoře, filtr podle stavu, stránkování. */
+/** Přehled administrace: slib „cena do 24 hodin“, souhrn, termíny, graf, tok zakázek a tabulka všech poptávek (filtr, hledání, stránkování). */
 import Admin from "../../layouts/Admin.astro";
 import { getServices } from "../../lib/server/services";
 import { PAGE_SIZE, STATUSES, STATUS_LABELS, fmtPrague, isStatus } from "../../lib/server/admin/inquiries";
+import { BOARD_STATUSES, fmtDuration, loadDashboard, plural } from "../../lib/server/admin/dashboard";
 import { guessTown, typeLabel } from "../../lib/server/mail/templates";
 
 export const prerender = false;
 
 const services = (await getServices())!;
-const stavParam = Astro.url.searchParams.get("stav");
+const now = services.now();
+const params = Astro.url.searchParams;
+const stavParam = params.get("stav");
 const status = isStatus(stavParam) ? stavParam : undefined;
-const page = Math.max(1, Math.min(10_000, Number(Astro.url.searchParams.get("strana")) || 1));
-const [counts, { items, total }] = await Promise.all([
-  services.db.countByStatus(),
-  services.db.listInquiries({ status, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+const search = (params.get("q") ?? "").trim().slice(0, 100);
+const page = Math.max(1, Math.min(10_000, Number(params.get("strana")) || 1));
+
+const [dash, { items, total }] = await Promise.all([
+  loadDashboard(services),
+  services.db.listInquiries({ status, search: search || undefined, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
 ]);
+const { counts } = dash;
 const all = Object.values(counts).reduce((a, b) => a + b, 0);
 const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-const href = (s: string | undefined, p = 1) => {
-  const q = new URLSearchParams();
-  if (s) q.set("stav", s);
-  if (p > 1) q.set("strana", String(p));
-  const qs = q.toString();
-  return `/admin/${qs ? `?${qs}` : ""}`;
+const href = (s: string | undefined, p = 1, q = search) => {
+  const u = new URLSearchParams();
+  if (s) u.set("stav", s);
+  if (q) u.set("q", q);
+  if (p > 1) u.set("strana", String(p));
+  const qs = u.toString();
+  return `/admin/${qs ? `?${qs}` : ""}#poptavky`;
 };
+const detail = (id: string) => `/admin/poptavka/${id}/`;
+const town = (a: string | null) => (a ? guessTown(a) : "–");
+
+/** zvýraznění hledaného výrazu (bez HTML injekce: dělí text na části) */
+function parts(text: string | null): { t: string; hit: boolean }[] {
+  const v = text ?? "–";
+  if (!search) return [{ t: v, hit: false }];
+  const i = v.toLocaleLowerCase("cs").indexOf(search.toLocaleLowerCase("cs"));
+  if (i < 0) return [{ t: v, hit: false }];
+  return [{ t: v.slice(0, i), hit: false }, { t: v.slice(i, i + search.length), hit: true }, { t: v.slice(i + search.length), hit: false }];
+}
+
+const nearest = dash.upcoming[0]?.scheduledAt;
+const maxDay = Math.max(1, ...dash.daily);
+const sum30 = dash.daily.reduce((a, b) => a + b, 0);
+const barW = 300 / dash.daily.length;
+const greeting = fmtPrague(now, { weekday: "long", day: "numeric", month: "long" });
 ---
-<Admin title="Poptávky">
-  <div class="adm-head">
-    <p class="eyebrow">Administrace</p>
-    <h1>Poptávky</h1>
+<Admin title="Přehled" nav={status === "nova" ? "nove" : status === "termin" ? "terminy" : "prehled"} newCount={counts.nova}>
+  <header class="adm-top">
+    <div>
+      <p class="eyebrow">{greeting}</p>
+      <h1>Přehled poptávek</h1>
+    </div>
+    <form class="adm-search" role="search" method="get" action="/admin/#poptavky">
+      <label class="sr-only" for="adm-q">Hledat poptávku</label>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4 4" /></svg>
+      <input id="adm-q" name="q" type="search" value={search} placeholder="Jméno, adresa, telefon, e-mail…" autocomplete="off" maxlength="100">
+      {status && <input type="hidden" name="stav" value={status}>}
+      <kbd aria-hidden="true">/</kbd>
+    </form>
+  </header>
+
+  {dash.late > 0 ? (
+    <div class="adm-alert adm-alert--late" role="status">
+      <span class="adm-alert__dot" aria-hidden="true"></span>
+      <div>
+        <strong>{dash.late} {plural(dash.late, ["poptávka už čeká", "poptávky už čekají", "poptávek už čeká"])} déle než 24 hodin.</strong>
+        <p>Zákazník má slíbenou cenu do 24 hodin – ozvěte se co nejdřív.</p>
+      </div>
+      <a href="#fronta">Otevřít frontu →</a>
+    </div>
+  ) : dash.warn > 0 ? (
+    <div class="adm-alert" role="status">
+      <span class="adm-alert__dot" aria-hidden="true"></span>
+      <div>
+        <strong>{dash.warn} {plural(dash.warn, ["poptávce", "poptávkám", "poptávkám"])} končí 24h limit do 6 hodin.</strong>
+        <p>Pošlete cenu, ať slib platí.</p>
+      </div>
+      <a href="#fronta">Otevřít frontu →</a>
+    </div>
+  ) : null}
+
+  <section class="adm-kpis" aria-label="Souhrn">
+    <a class="adm-kpi adm-kpi--hero" href="#fronta">
+      <span class="adm-kpi__label">Čeká na cenu</span>
+      <span class="adm-kpi__val">{counts.nova}</span>
+      <span class="adm-kpi__sub">{dash.late ? `${dash.late} po limitu 24 h` : dash.warn ? `${dash.warn} do 6 hodin` : counts.nova ? "vše v limitu" : "nic nečeká"}</span>
+    </a>
+    <a class="adm-kpi" href={href("naceneno", 1, "")}>
+      <span class="adm-kpi__label">Naceněno, čeká na zákazníka</span>
+      <span class="adm-kpi__val">{counts.naceneno}</span>
+      <span class="adm-kpi__sub">cena odeslaná</span>
+    </a>
+    <a class="adm-kpi" href="#terminy">
+      <span class="adm-kpi__label">Termíny tento týden</span>
+      <span class="adm-kpi__val">{dash.weekCount}</span>
+      <span class="adm-kpi__sub">{nearest ? `nejbližší ${fmtPrague(nearest, { weekday: "short", day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit" })}` : "žádný termín"}</span>
+    </a>
+    <div class="adm-kpi">
+      <span class="adm-kpi__label">Hotovo za 30 dní</span>
+      <span class="adm-kpi__val">{dash.doneLast30}</span>
+      <span class="adm-kpi__sub">dokončené zakázky</span>
+    </div>
+  </section>
+
+  <div class="adm-grid2">
+    <section class="adm-card" id="fronta" aria-labelledby="h-fronta">
+      <div class="adm-card__head"><h2 id="h-fronta">Slib „cena do 24 hodin“</h2><small>nejdéle čekající nahoře</small></div>
+      {dash.queue.length ? (
+        <ul class="adm-queue">
+          {dash.queue.map((q) => (
+            <li>
+              <a class:list={["adm-qi", `adm-qi--${q.sla.state}`]} href={detail(q.id)}>
+                <span>
+                  <span class="adm-qi__name">{q.name ?? "–"} · {town(q.address)}</span>
+                  <span class="adm-qi__meta">
+                    <span>{typeLabel(q.type)}</span>
+                    <span>{q.contact ?? "–"}</span>
+                    <span class="adm-photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3" /><circle cx="12" cy="13" r="3.5" /><path d="M8 6l1.5-2h5L16 6" /></svg>{q.photoCount} {plural(q.photoCount, ["fotka", "fotky", "fotek"])}</span>
+                    {q.mailFailed && <span class="adm-badge adm-badge--err">mail selhal</span>}
+                  </span>
+                </span>
+                <span class="adm-qi__clock" data-deadline={new Date(q.createdAt).getTime() + 86_400_000}>
+                  <span data-clock>{q.sla.leftMs < 0 ? `po limitu ${fmtDuration(q.sla.leftMs)}` : fmtDuration(q.sla.leftMs)}</span>
+                  <small>{q.sla.leftMs < 0 ? "slib 24 h nesplněn" : "zbývá do 24 h"}</small>
+                </span>
+                <span class="adm-qi__bar" aria-hidden="true"><i style={`width:${q.sla.elapsedPct}%`}></i></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="adm-empty"><b>Fronta je prázdná</b>Všechny poptávky mají cenu. Nové se objeví tady.</p>
+      )}
+      {counts.nova > dash.queue.length && <a class="adm-col__more" href={href("nova", 1, "")}>Všech {counts.nova} nových →</a>}
+    </section>
+
+    <div class="adm-stack">
+      <section class="adm-card" id="terminy" aria-labelledby="h-term">
+        <div class="adm-card__head"><h2 id="h-term">Nejbližší termíny</h2><small>čas v ČR</small></div>
+        {dash.upcoming.length ? (
+          <ul class="adm-agenda">
+            {dash.upcoming.map((q) => (
+              <li>
+                <a href={detail(q.id)}>
+                  <span class="adm-date"><b>{fmtPrague(q.scheduledAt!, { day: "numeric" })}</b><span>{fmtPrague(q.scheduledAt!, { month: "short" })}</span></span>
+                  <span>
+                    <strong>{q.name ?? "–"} · {town(q.address)}</strong>
+                    <p>{fmtPrague(q.scheduledAt!, { weekday: "long", hour: "numeric", minute: "2-digit" })} · {typeLabel(q.type)}</p>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="adm-empty"><b>Žádný termín</b>Domluvené termíny se objeví tady.</p>
+        )}
+      </section>
+
+      <section class="adm-card adm-chart" aria-labelledby="h-chart">
+        <div class="adm-card__head"><h2 id="h-chart">Poptávky za 30 dní</h2></div>
+        <p class="adm-chart__sum"><b>{sum30}</b><small class="adm-note">{sum30 ? `≈ ${(sum30 / 30).toFixed(1).replace(".", ",")} denně` : "zatím žádné"}</small></p>
+        <div>
+          <svg viewBox="0 0 300 120" preserveAspectRatio="none" role="img" aria-label={`Počet poptávek po dnech za posledních 30 dní, celkem ${sum30}.`}>
+            {dash.daily.map((v, i) => {
+              const h = (v / maxDay) * 110 + 2;
+              return <rect class:list={{ "is-today": i === dash.daily.length - 1 }} x={i * barW + 1.5} y={120 - h} width={barW - 3} height={h} rx="2"><title>{v} {plural(v, ["poptávka", "poptávky", "poptávek"])}</title></rect>;
+            })}
+          </svg>
+          <div class="adm-chart__axis" aria-hidden="true"><span>před 30 dny</span><span>dnes</span></div>
+        </div>
+      </section>
+    </div>
   </div>
 
-  <nav aria-label="Filtr podle stavu">
-    <ul class="adm-filter">
-      <li><a href={href(undefined)} aria-current={!status ? "page" : undefined}>Vše <span class="n">{all}</span></a></li>
-      {STATUSES.map((s) => (
-        <li><a href={href(s)} aria-current={status === s ? "page" : undefined}>{STATUS_LABELS[s]} <span class="n">{counts[s]}</span></a></li>
-      ))}
-    </ul>
-  </nav>
+  <section class="adm-stack" aria-labelledby="h-board">
+    <div class="adm-card__head"><h2 id="h-board" style="font-size:18px;font-weight:800">Tok zakázek</h2><small>stav změníte v detailu poptávky</small></div>
+    <div class="adm-board">
+      {BOARD_STATUSES.map((s) => {
+        const list = dash.board[s] ?? [];
+        return (
+          <div class="adm-col">
+            <div class="adm-col__head"><h3><span class:list={["adm-pin", `adm-pin--${s}`]} aria-hidden="true"></span>{STATUS_LABELS[s]}</h3><b>{counts[s]}</b></div>
+            {list.length ? list.map((q) => (
+              <a class="adm-mini" href={detail(q.id)}><b>{q.name ?? "–"}</b><span>{town(q.address)} · {typeLabel(q.type)}</span></a>
+            )) : <p class="adm-col__empty">Prázdné</p>}
+            {counts[s] > list.length && <a class="adm-col__more" href={href(s, 1, "")}>+ další {counts[s] - list.length} →</a>}
+          </div>
+        );
+      })}
+    </div>
+  </section>
 
-  {items.length === 0 ? (
-    <p class="adm-empty">{status ? `Žádné poptávky ve stavu „${STATUS_LABELS[status]}“.` : "Zatím žádné poptávky."}</p>
-  ) : (
-    <ul class="adm-list">
-      {items.map((q) => (
-        <li>
-          <a class="adm-item" href={`/admin/poptavka/${q.id}/`}>
-            <span class="adm-item__name">{q.name ?? "–"} · {q.address ? guessTown(q.address) : "–"}</span>
-            <span class="adm-badges">
-              <span class={`adm-badge adm-badge--${q.status}`}>{STATUS_LABELS[q.status]}</span>
-              {q.mailFailed && <span class="adm-badge adm-badge--err">mail selhal</span>}
-            </span>
-            <span class="adm-item__meta">
-              <span><time datetime={new Date(q.createdAt).toISOString()}>{fmtPrague(q.createdAt)}</time></span>
-              <span>{typeLabel(q.type)}</span>
-              <span>{q.contact ?? "–"}</span>
-              <span>Fotek: {q.photoCount}</span>
-              {q.address && <span>{q.address}</span>}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
-  )}
-
-  {pages > 1 && (
-    <nav class="adm-pager" aria-label="Stránkování">
-      {page > 1 ? <a class="btn btn--sm btn--ghost" href={href(status, page - 1)} rel="prev">← Novější</a> : <span />}
-      <span>Strana {page} z {pages}</span>
-      {page < pages ? <a class="btn btn--sm btn--ghost" href={href(status, page + 1)} rel="next">Starší →</a> : <span />}
-    </nav>
-  )}
+  <section class="adm-card" id="poptavky" aria-labelledby="h-list">
+    <div class="adm-tablebar">
+      <h2 id="h-list">Všechny poptávky</h2>
+      <nav aria-label="Filtr podle stavu">
+        <ul class="adm-filter">
+          <li><a href={href(undefined)} aria-current={!status ? "page" : undefined}>Vše <span class="n">{all}</span></a></li>
+          {STATUSES.map((s) => (
+            <li><a href={href(s)} aria-current={status === s ? "page" : undefined}>{STATUS_LABELS[s]} <span class="n">{counts[s]}</span></a></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+    {search && (
+      <p class="adm-searchinfo" role="status">Hledání „{search}“: {total} {plural(total, ["výsledek", "výsledky", "výsledků"])}. <a href={href(status, 1, "")}>Zrušit hledání</a></p>
+    )}
+    {items.length === 0 ? (
+      <p class="adm-empty">
+        <b>{search ? "Nic nenalezeno" : status ? `Žádné poptávky ve stavu „${STATUS_LABELS[status]}“` : "Zatím žádné poptávky"}</b>
+        {search ? "Zkuste jiný výraz nebo zrušte filtr." : "Až zákazník odešle formulář, objeví se tady."}
+      </p>
+    ) : (
+      <div class="adm-tablewrap">
+        <table class="adm-table">
+          <thead><tr><th scope="col">Zákazník</th><th scope="col">Stav</th><th scope="col" class="hide-m">Typ</th><th scope="col" class="hide-m">Kontakt</th><th scope="col" class="r hide-m">Fotek</th><th scope="col" class="r">Přišla</th></tr></thead>
+          <tbody>
+            {items.map((q) => (
+              <tr data-href={detail(q.id)}>
+                <td>
+                  <a class="adm-table__name" href={detail(q.id)}>{parts(q.name).map((p) => (p.hit ? <mark>{p.t}</mark> : p.t))}</a>
+                  <span class="adm-table__sub">{parts(q.address).map((p) => (p.hit ? <mark>{p.t}</mark> : p.t))}</span>
+                </td>
+                <td><span class="adm-badges"><span class={`adm-badge adm-badge--${q.status}`}>{STATUS_LABELS[q.status]}</span>{q.mailFailed && <span class="adm-badge adm-badge--err">mail selhal</span>}</span></td>
+                <td class="hide-m">{typeLabel(q.type)}</td>
+                <td class="hide-m">{parts(q.contact).map((p) => (p.hit ? <mark>{p.t}</mark> : p.t))}</td>
+                <td class="r tnum hide-m">{q.photoCount}</td>
+                <td class="r tnum adm-table__when"><span class="adm-table__sub"><time datetime={new Date(q.createdAt).toISOString()}>{fmtPrague(q.createdAt, { day: "numeric", month: "numeric", year: "2-digit", hour: "numeric", minute: "2-digit" })}</time></span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+    {pages > 1 && (
+      <nav class="adm-pager" aria-label="Stránkování">
+        {page > 1 ? <a class="btn btn--sm btn--ghost" href={href(status, page - 1)} rel="prev">← Novější</a> : <span />}
+        <span>Strana {page} z {pages}</span>
+        {page < pages ? <a class="btn btn--sm btn--ghost" href={href(status, page + 1)} rel="next">Starší →</a> : <span />}
+      </nav>
+    )}
+  </section>
 </Admin>
+
+<script>
+  // Progresivní vylepšení: „/“ = hledat, klik na řádek = detail, odpočty 24h limitu běží bez obnovení stránky.
+  const q = document.getElementById("adm-q") as HTMLInputElement | null;
+  document.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key === "/" && q && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !t.isContentEditable) { e.preventDefault(); q.focus(); q.select(); }
+  });
+  document.querySelector(".adm-table tbody")?.addEventListener("click", (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest("a, button") || window.getSelection()?.toString()) return;
+    const tr = t.closest<HTMLElement>("tr[data-href]");
+    if (tr?.dataset.href) location.href = tr.dataset.href;
+  });
+  const fmt = (ms: number) => {
+    const a = Math.abs(ms), h = Math.floor(a / 3_600_000), m = Math.floor((a % 3_600_000) / 60_000);
+    return h ? `${h} h ${String(m).padStart(2, "0")} min` : `${m} min`;
+  };
+  const tick = () => document.querySelectorAll<HTMLElement>("[data-deadline]").forEach((el) => {
+    const left = Number(el.dataset.deadline) - Date.now();
+    const c = el.querySelector("[data-clock]");
+    if (c) c.textContent = left < 0 ? `po limitu ${fmt(left)}` : fmt(left);
+  });
+  setInterval(tick, 30_000);
+</script>

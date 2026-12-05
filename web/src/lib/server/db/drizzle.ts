@@ -1,9 +1,9 @@
 /** Reálná DB: Neon (HTTP driver) + Drizzle ORM. */
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
-import { and, asc, desc, eq, gt, inArray, isNull, lt, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, ilike, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm";
 import { adminLoginTokens, inquiries, inquiryEvents, inquiryPhotos, rateLimits } from "./schema";
-import type { Db, EventKind, InquiryListQuery, InquiryPatch, InquiryRecord, InquiryStatus, NewInquiry, NewPhoto } from "../ports";
+import type { Db, EventKind, InquiryListQuery, InquiryPatch, InquiryRecord, InquiryStatus, InquirySummary, NewInquiry, NewPhoto } from "../ports";
 
 type Row = typeof inquiries.$inferSelect;
 
@@ -29,6 +29,22 @@ function toRecord(r: Row, photos: NewPhoto[]): InquiryRecord {
     scheduledAt: r.scheduledAt,
     deletedAt: r.deletedAt,
     photos,
+  };
+}
+
+const photoCountSql = sql<number>`(select count(*)::int from ${inquiryPhotos} p where p.inquiry_id = ${inquiries.id})`;
+const lastOwnerMailSql = sql<string | null>`(select e.kind from ${inquiryEvents} e where e.inquiry_id = ${inquiries.id} and e.kind like 'mail_owner_%' order by e.id desc limit 1)`;
+const summaryFields = {
+  id: inquiries.id, createdAt: inquiries.createdAt, status: inquiries.status, type: inquiries.type,
+  address: inquiries.address, name: inquiries.name, contact: inquiries.contact, contactKind: inquiries.contactKind,
+  scheduledAt: inquiries.scheduledAt, photoCount: photoCountSql, lastOwnerMail: lastOwnerMailSql,
+};
+type SummaryRow = { [K in keyof typeof summaryFields]: unknown } & Pick<InquirySummary, "id" | "createdAt" | "status" | "address" | "name" | "contact" | "contactKind" | "scheduledAt">;
+function toSummary(r: SummaryRow): InquirySummary {
+  return {
+    id: r.id, createdAt: r.createdAt, status: r.status, type: (r.type as InquiryRecord["type"]) ?? null,
+    address: r.address, name: r.name, contact: r.contact, contactKind: r.contactKind, scheduledAt: r.scheduledAt,
+    photoCount: Number(r.photoCount), mailFailed: r.lastOwnerMail === "mail_owner_failed",
   };
 }
 
@@ -77,25 +93,39 @@ export function createDrizzleDb(databaseUrl: string): Db {
     },
 
     async listInquiries(q: InquiryListQuery) {
-      const where: SQL | undefined = q.status
-        ? and(isNull(inquiries.deletedAt), eq(inquiries.status, q.status))
-        : isNull(inquiries.deletedAt);
-      const photoCount = sql<number>`(select count(*)::int from ${inquiryPhotos} p where p.inquiry_id = ${inquiries.id})`;
-      const lastOwnerMail = sql<string | null>`(select e.kind from ${inquiryEvents} e where e.inquiry_id = ${inquiries.id} and e.kind like 'mail_owner_%' order by e.id desc limit 1)`;
+      const conds: SQL[] = [isNull(inquiries.deletedAt)];
+      if (q.status) conds.push(eq(inquiries.status, q.status));
+      const term = q.search?.trim();
+      if (term) {
+        const p = `%${term.replace(/[\\%_]/g, "\\$&")}%`;
+        conds.push(or(ilike(inquiries.name, p), ilike(inquiries.address, p), ilike(inquiries.contact, p))!);
+      }
+      const where = and(...conds);
       const [rows, [cnt]] = await Promise.all([
-        db.select({
-          id: inquiries.id, createdAt: inquiries.createdAt, status: inquiries.status, type: inquiries.type,
-          address: inquiries.address, name: inquiries.name, contact: inquiries.contact, contactKind: inquiries.contactKind,
-          photoCount, lastOwnerMail,
-        }).from(inquiries).where(where).orderBy(desc(inquiries.createdAt)).limit(q.limit).offset(q.offset),
+        db.select(summaryFields).from(inquiries).where(where)
+          .orderBy(q.oldestFirst ? asc(inquiries.createdAt) : desc(inquiries.createdAt)).limit(q.limit).offset(q.offset),
         db.select({ n: sql<number>`count(*)::int` }).from(inquiries).where(where),
       ]);
-      return {
-        items: rows.map(({ lastOwnerMail: last, ...r }) => ({
-          ...r, type: (r.type as InquiryRecord["type"]) ?? null, photoCount: Number(r.photoCount), mailFailed: last === "mail_owner_failed",
-        })),
-        total: Number(cnt?.n ?? 0),
-      };
+      return { items: rows.map(toSummary), total: Number(cnt?.n ?? 0) };
+    },
+
+    async upcomingScheduled(from: Date, limit: number) {
+      const rows = await db.select(summaryFields).from(inquiries)
+        .where(and(isNull(inquiries.deletedAt), eq(inquiries.status, "termin"), gte(inquiries.scheduledAt, from)))
+        .orderBy(asc(inquiries.scheduledAt)).limit(limit);
+      return rows.map(toSummary);
+    },
+
+    async createdSince(since: Date) {
+      const rows = await db.select({ at: inquiries.createdAt }).from(inquiries)
+        .where(and(isNull(inquiries.deletedAt), gte(inquiries.createdAt, since)));
+      return rows.map((r) => r.at);
+    },
+
+    async countStatusChanges(to: InquiryStatus, since: Date) {
+      const [row] = await db.select({ n: sql<number>`count(distinct ${inquiryEvents.inquiryId})::int` }).from(inquiryEvents)
+        .where(and(eq(inquiryEvents.kind, "status_changed"), gte(inquiryEvents.at, since), sql`${inquiryEvents.payload}->>'to' = ${to}`));
+      return Number(row?.n ?? 0);
     },
 
     async countByStatus() {
