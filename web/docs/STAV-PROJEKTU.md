@@ -86,6 +86,10 @@ pozůstalost citlivě, vykání s velkým V, česká typografie, nevymýšlet fa
 - Produkční větev má být `main` (od posledního nasazení se větev nasazuje jako preview – vypadá to nastavené správně).
 - Kontejner agenta nemá přímý přístup na `*.vercel.app` (proxy 403) → ověřovat přes Vercel MCP `web_fetch_vercel_url`
   a `get_runtime_logs`.
+  `web_fetch_vercel_url` umí jen GET. Pro POST (zkušební poptávka) existuje cloudové prostředí **„odvezemeto“**,
+  které povoluje `odvezemeto-git-feat-astro-production-snowaxdevs-projects.vercel.app` – novou session spouštět v něm.
+- Ověřeno 5. 12. 2026 (dpl_979m82T3…): build log „[migrace] databáze je aktuální.“, `GET /api/upload` → `mode: "blob"`.
+  Zkušební POST poptávky zatím neodeslán.
 
 ## 5. Další kroky (v tomto pořadí)
 1. **Po připojení Neonu**: ověřit, že je v projektu `DATABASE_URL` (Vercel MCP `filter_project_envs`), nechat proběhnout nové nasazení
