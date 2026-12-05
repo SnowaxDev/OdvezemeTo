@@ -98,6 +98,8 @@ pozůstalost citlivě, vykání s velkým V, česká typografie, nevymýšlet fa
   **Backend formuláře je na náhledu ověřený proti ostrému Neonu + Blobu**, chybí jen Resend.
 
 ## 5. Další kroky (v tomto pořadí)
+> Aktuální plán spuštění a audit: **`web/docs/PLAN-SPUSTENI.md`** (blokery A1–A5, SEO po spuštění, obsah).
+
 1. **Po připojení Neonu**: ověřit, že je v projektu `DATABASE_URL` (Vercel MCP `filter_project_envs`), nechat proběhnout nové nasazení
    (Redeploy v dashboardu, nebo push skutečné změny – nikdy prázdný commit), zkontrolovat v build logu „[migrace] databáze je aktuální.“,
    pak přes `web_fetch_vercel_url` ověřit `GET /api/upload` → `{mode:"blob"}` a odeslat zkušební poptávku (JSON POST bez fotek,
