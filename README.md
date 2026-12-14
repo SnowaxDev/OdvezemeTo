@@ -1,5 +1,8 @@
 # OdvezemeTo.cz — web (statický prototyp, design v3 „Noc & světlo")
 
+> **Produkční web je ve složce [`web/`](web/README.md)** (Astro + Vercel, funkční formulář „cena z fotek" s odesíláním e-mailů).
+> Tento prototyp zůstává zdrojem pravdy pro design.
+
 Vyklízení bytů, domů, pozůstalostí, sklepů a garáží – Dvůr Králové nad Labem a okolí.
 Tohle je **finální design jako statický web** (HTML/CSS/JS bez frameworku) – podklad pro produkční kód.
 

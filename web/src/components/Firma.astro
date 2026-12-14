@@ -1,0 +1,14 @@
+---
+/** Firemní údaj z config/firma.ts, nebo viditelný placeholder. */
+import { firmaHref, firmaText, placeholder, type Firma } from "../config/firma";
+interface Props { k: keyof Firma; style?: string }
+const { k, style } = Astro.props;
+const text = firmaText(k);
+const href = firmaHref(k);
+const ext = k === "whatsapp";
+---
+{text ? (
+  href ? <a href={href} style={style} {...(ext ? { rel: "noopener" } : {})}>{text}</a> : <span style={style}>{text}</span>
+) : (
+  <span class="ph-val" data-todo={k} style={style}>{placeholder[k]}</span>
+)}

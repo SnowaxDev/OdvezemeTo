@@ -1,0 +1,64 @@
+---
+import Logo from "./Logo.astro";
+import Firma from "./Firma.astro";
+import { firma, firmaHref } from "../config/firma";
+const rok = new Date().getFullYear();
+const wa = firmaHref("whatsapp");
+---
+<footer class="site-footer on-ink">
+  <div class="wrap">
+    <div class="footer__grid">
+      <div>
+        <a class="logo logo--ink" href="/" aria-label="OdvezemeTo.cz – domů">
+          <Logo id="f" />
+          <span><span class="logo__word">Odveze<span>meTo.cz</span></span><span class="logo__tag">VYKLÍZENÍ · ODVOZ · ÚKLID</span></span>
+        </a>
+        <p class="footer__slogan">Prostor bez starostí – <span>OdvezemeTo!</span></p>
+        <p style="margin-top:16px;max-width:36ch">Vyklidíme, roztřídíme, odvezeme a&nbsp;uklidíme. Cenu víte do 24 hodin, hotovo do týdne.</p>
+      </div>
+      <div>
+        <p class="footer__title">Služby</p>
+        <ul class="footer__list">
+          <li><a href="/vyklizeni-bytu">Vyklizení bytu</a></li>
+          <li><a href="/vyklizeni-domu">Vyklizení domu</a></li>
+          <li><a href="/sklepy-garaze-pudy">Sklep, garáž, půda</a></li>
+          <li><a href="/pozustalost">Vyklizení po blízkém</a></li>
+          <li><a href="/pred-prodejem">Před prodejem</a></li>
+          <li><a href="/po-najemnikovi">Po nájemníkovi</a></li>
+          <li><a href="/firmy-a-svj">Firmy a&nbsp;SVJ</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer__title">OdvezemeTo</p>
+        <ul class="footer__list">
+          <li><a href="/jak-to-funguje">Jak to funguje</a></li>
+          <li><a href="/pro-realitky">Pro realitky a&nbsp;správce</a></li>
+          <li><a href="/o-nas">O&nbsp;nás</a></li>
+          <li><a href="/faq">Časté otázky</a></li>
+          <li><a href="/ochrana-osobnich-udaju">Ochrana osobních údajů</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="footer__title">Kontakt</p>
+        <ul class="footer__list">
+          <li><a href="/kontakt#cena-z-fotek"><strong>Poslat fotky → cena do 24 h</strong></a></li>
+          <li><Firma k="telefon" /></li>
+          <li><Firma k="email" /></li>
+          {firma.whatsapp && <li>WhatsApp: <Firma k="whatsapp" /></li>}
+          <li>Dvůr Králové nad Labem a&nbsp;okolí ~30 km</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__family">
+      Rodina značek ze Dvora Králové: SeknuTo.cz (zahrada) · Smyjemeto.cz (vysokotlaké čištění) · Svarujemeto.cz (svařování) · OdvezemeTo.cz (vyklízení). Stejní lidé, stejná spolehlivost.
+    </div>
+    <div class="footer__bottom">
+      <span>© <span data-year>{rok}</span> OdvezemeTo.cz · {firma.ico ? <span>{firma.spravce ? `${firma.spravce} · ` : ""}IČO {firma.ico}{firma.sidlo ? ` · ${firma.sidlo}` : ""}</span> : <span class="footer__todo" data-todo="ico">IČO a&nbsp;sídlo doplnit</span>}</span>
+      <span>Nebezpečný odpad (azbest, barvy, chemikálie, oleje, léčiva) neodvážíme – zprostředkujeme oprávněnou firmu.</span>
+    </div>
+  </div>
+</footer>
+<div class="mcta" aria-label="Rychlý kontakt">
+  <a class="btn btn--sm" href="/kontakt#cena-z-fotek">Pošlete fotky – cena do 24 h</a>
+  {wa && <a class="btn btn--sm btn--wa" href={wa} rel="noopener">WhatsApp</a>}
+</div>

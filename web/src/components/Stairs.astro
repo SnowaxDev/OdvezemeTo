@@ -1,0 +1,6 @@
+---
+/** Schodový předěl mezi sekcemi. */
+interface Props { cls?: string }
+const { cls = "" } = Astro.props;
+---
+<div class={`stairs ${cls}`.trim()} aria-hidden="true"><i></i><i></i><i></i><i></i></div>

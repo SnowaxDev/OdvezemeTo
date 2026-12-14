@@ -1,0 +1,41 @@
+---
+/** Výsledek odeslání formuláře bez JavaScriptu (klasický POST → 303 sem). */
+import Base from "../layouts/Base.astro";
+export const prerender = false;
+const chyba = Astro.url.searchParams.get("chyba")?.slice(0, 300) ?? null;
+const meta = {
+  title: chyba ? "Poptávku se nepodařilo odeslat | OdvezemeTo.cz" : "Poptávku máme | OdvezemeTo.cz",
+  desc: "Výsledek odeslání poptávky Cena z fotek do 24 hodin.",
+  page: "404", // noindex, bez canonical
+  path: "/odeslano",
+};
+---
+<Base {...meta}>
+<section class="page-hero">
+  <div class="wrap">
+    <div style="max-width:68ch">
+      {chyba ? (
+        <>
+          <p class="eyebrow">Poptávka neodešla</p>
+          <h1 style="margin-top:24px">Něco se <span class="hl">nepovedlo.</span></h1>
+          <p class="lead">{chyba}</p>
+          <div class="btn-row">
+            <a class="btn" href="/kontakt#cena-z-fotek">Zkusit znovu <span class="arr" aria-hidden="true">→</span></a>
+            <a class="link-arrow" href="/">Zpět na úvod</a>
+          </div>
+        </>
+      ) : (
+        <>
+          <p class="eyebrow">Cena z&nbsp;fotek do 24 hodin</p>
+          <h1 style="margin-top:24px">Fotky máme. <span class="hl">Děkujeme.</span></h1>
+          <p class="lead">Do 24 hodin Vám pošleme písemnou cenu a&nbsp;návrh termínu. Kdyby z&nbsp;fotek něco nebylo jasné, ozveme se dřív.</p>
+          <div class="btn-row">
+            <a class="btn" href="/jak-to-funguje">Jak to probíhá dál <span class="arr" aria-hidden="true">→</span></a>
+            <a class="link-arrow" href="/">Zpět na úvod</a>
+          </div>
+        </>
+      )}
+    </div>
+  </div>
+</section>
+</Base>

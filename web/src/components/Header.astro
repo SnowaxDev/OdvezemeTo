@@ -1,0 +1,63 @@
+---
+import Logo from "./Logo.astro";
+interface Props { page: string }
+const { page } = Astro.props;
+
+const sluzby = [
+  { key: "byt", href: "/vyklizeni-bytu", label: "Vyklizení bytu", small: "Od garsonky po 4+1" },
+  { key: "dum", href: "/vyklizeni-domu", label: "Vyklizení domu", small: "Celý dům včetně půdy a dvora" },
+  { key: "sklep", href: "/sklepy-garaze-pudy", label: "Sklep, garáž, půda, kůlna", small: "Menší prostory, rychle" },
+];
+const situace = [
+  { key: "pozustalost", href: "/pozustalost", label: "Vyklizení po blízkém", small: "Citlivě, termín je na Vás" },
+  { key: "prodej", href: "/pred-prodejem", label: "Před prodejem", small: "Vyklizeno do 7 dní, foto před/po" },
+  { key: "najemnik", href: "/po-najemnikovi", label: "Po nájemníkovi", small: "Vyklizení a fotodokumentace" },
+  { key: "svj", href: "/firmy-a-svj", label: "Firmy a SVJ", small: "Sklepy, společné prostory" },
+];
+const hlavni = [
+  { key: "jak", href: "/jak-to-funguje", label: "Jak to funguje" },
+  { key: "realitky", href: "/pro-realitky", label: "Pro realitky" },
+  { key: "onas", href: "/o-nas", label: "O nás" },
+  { key: "faq", href: "/faq", label: "Otázky" },
+  { key: "kontakt", href: "/kontakt", label: "Kontakt" },
+];
+const subActive = [...sluzby, ...situace].some((i) => i.key === page);
+const cur = (key: string) => (key === page ? "page" : undefined);
+---
+<a class="skip" href="#obsah">Přeskočit na obsah</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="OdvezemeTo.cz – domů">
+      <Logo id="h" />
+      <span><span class="logo__word">Odveze<span>meTo.cz</span></span><span class="logo__tag">VYKLÍZENÍ · ODVOZ · ÚKLID</span></span>
+    </a>
+    <nav class="nav" aria-label="Hlavní navigace">
+      <ul>
+        <li class="nav__item">
+          <button class="nav__trigger" type="button" aria-expanded="false" aria-controls="drop-sluzby" data-nav="sluzby" style={subActive ? "color:var(--violet-deep)" : undefined}>Služby <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+          <div class="nav__drop" id="drop-sluzby">
+            <span class="nav__label">Co vyklízíme</span>
+            {sluzby.map((i) => <a href={i.href} data-nav={i.key} aria-current={cur(i.key)}>{i.label}<small>{i.small}</small></a>)}
+            <span class="nav__label">Situace</span>
+            {situace.map((i) => <a href={i.href} data-nav={i.key} aria-current={cur(i.key)}>{i.label}<small>{i.small}</small></a>)}
+          </div>
+        </li>
+        {hlavni.map((i) => <li><a href={i.href} data-nav={i.key} aria-current={cur(i.key)}>{i.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="btn btn--sm header-cta" href="/kontakt#cena-z-fotek">Chci cenu z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a>
+    <div class="progress" aria-hidden="true"><span class="progress__bar"></span><span class="progress__box"></span></div>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Otevřít menu"><span></span></button>
+  </div>
+</header>
+<div class="mobile-nav" id="mobile-nav">
+  <ul>
+    <li class="mobile-nav__label">Co vyklízíme</li>
+    {sluzby.map((i) => <li class="mobile-nav__sub"><a href={i.href} data-nav={i.key} aria-current={cur(i.key)}>{i.label}</a></li>)}
+    <li class="mobile-nav__label">Situace</li>
+    {situace.map((i) => <li class="mobile-nav__sub"><a href={i.href} data-nav={i.key} aria-current={cur(i.key)}>{i.label}</a></li>)}
+    <li class="mobile-nav__label">OdvezemeTo</li>
+    {hlavni.map((i) => <li><a href={i.href} data-nav={i.key} aria-current={cur(i.key)}>{i.label}</a></li>)}
+  </ul>
+  <a class="btn btn--block" href="/kontakt#cena-z-fotek">Chci cenu z&nbsp;fotek <span class="arr" aria-hidden="true">→</span></a>
+</div>
